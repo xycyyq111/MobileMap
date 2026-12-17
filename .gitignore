@@ -1,0 +1,22 @@
+node_modules/
+dist/
+*.log
+
+# 本地配置（含个人密钥 / 服务器地址，禁止提交）
+config.json
+update.json
+.env
+.env.*
+
+# 密钥与凭据文件
+*.key
+*.pem
+id_rsa*
+*.pfx
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# Git Credential Manager 运行时文件
+system-commandline-sentinel-files/

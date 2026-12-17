@@ -1,0 +1,43 @@
+{
+  "tk": "",
+  "sources": {
+    "tianditu": {
+      "enabled": true,
+      "key": "",
+      "note": "本示例配置不含任何密钥。请在「设置 → 天地图密钥」填入自己申请的浏览器端 Key（本软件不内置密钥，也不随包分发）",
+      "applyUrl": "http://lbs.tianditu.gov.cn/"
+    }
+  },
+  "defaultSource": "tianditu_img",
+  "theme": "light",
+  "coordFormat": "deg",
+  "lengthUnit": "auto",
+  "areaUnit": "auto",
+  "elevDatum": "CGCS2000",
+  "workDir": "",
+  "proxy": "",
+  "offline": false,
+  "coordGrid": false,
+  "northArrow": true,
+  "statusVisible": true,
+  "statusItems": {
+    "scale": true,
+    "elev": true,
+    "coord": true,
+    "crs": true,
+    "unit": true,
+    "privacy": true
+  },
+  "style": {
+    "color": "#1a73e8",
+    "fillColor": "#1a73e8",
+    "fillOpacity": 0.18,
+    "weight": 3,
+    "fontColor": "#ffffff",
+    "fontSize": 13
+  },
+  "offlineNote": {
+    "cacheDir": "./offline-data",
+    "note": "离线缓存仅用于用户自有数据，不缓存第三方在线瓦片"
+  }
+}

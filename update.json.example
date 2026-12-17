@@ -1,0 +1,5 @@
+{
+  "enabled": true,
+  "checkOnStart": true,
+  "versionUrl": "https://example.com/updates/version.json"
+}

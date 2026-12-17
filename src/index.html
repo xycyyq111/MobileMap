@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>MobileMap v1.0 · 移动地图工作台</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="theme-dark">
+<div class="app" id="app">
+  <!-- 标题栏 -->
+  <header class="titlebar">
+    <div class="brand">
+      <span class="logo">G</span>
+      <b>MobileMap</b>
+      <span class="ver" id="appVersion">v1.0 · 本地版</span>
+    </div>
+    <div class="srcbox">
+      <label for="sourceSel">图源</label>
+      <select id="sourceSel" title="切换底图">
+        <option value="tianditu_vec">天地图-电子</option>
+        <option value="tianditu_img">天地图-卫星</option>
+        <option value="tianditu_ter">天地图-地形</option>
+        <option value="amap_vec">高德-电子</option>
+        <option value="amap_img">高德-卫星</option>
+      </select>
+      <button id="btnSettings" class="btn ghost sm" title="打开设置">设置</button>
+    </div>
+    <div class="wincontrols">
+      <button id="winMin" class="winbtn" title="最小化">─</button>
+      <button id="winMax" class="winbtn" title="最大化 / 还原">□</button>
+      <button id="winClose" class="winbtn close" title="关闭">×</button>
+    </div>
+  </header>
+
+  <!-- 菜单栏：文件、地图、编辑、视图、绘图、计算、工具、分析、帮助 -->
+  <nav class="menubar" id="menubar">
+    <div class="menu" data-menu="file"><span>文件<em>(F)</em></span>
+      <div class="menu-drop">
+        <button data-cmd="new">新建项目 <em>Ctrl+N</em></button>
+        <button data-cmd="open">打开项目 / 数据 <em>Ctrl+O</em></button>
+        <button data-cmd="save">保存项目 <em>Ctrl+S</em></button>
+        <button data-cmd="saveAs">另存为... <em>Ctrl+Shift+S</em></button>
+        <div class="menu-sep"></div>
+        <button data-cmd="import">导入经纬度 / 矢量数据</button>
+        <button data-cmd="bsImport" class="bs-menu-item">导入基站表（列映射 / 扇区） <em>NEW</em></button>
+        <button data-cmd="batchImport">批量经纬度定位</button>
+        <div class="menu-sep"></div>
+        <button data-cmd="exportGeoJSON">导出 GeoJSON</button>
+        <button data-cmd="exportKML">导出 KML</button>
+        <button data-cmd="exportCSV">导出 CSV</button>
+        <button data-cmd="exportPng">导出当前视图 PNG</button>
+        <div class="menu-sep"></div>
+        <button data-cmd="assocOn">注册双击打开（.gmproj / .gmlyr）</button>
+        <button data-cmd="assocOff">取消双击打开关联</button>
+        <button data-cmd="print">打印 <em>Ctrl+P</em></button>
+      </div>
+    </div>
+    <div class="menu" data-menu="map"><span>地图<em>(M)</em></span>
+      <div class="menu-drop">
+        <button data-cmd="src_vec">天地图-电子地图</button>
+        <button data-cmd="src_img">天地图-卫星地图</button>
+        <button data-cmd="src_ter">天地图-地形图</button>
+        <div class="menu-sep"></div>
+        <button data-cmd="tdtKey">天地图密钥设置…</button>
+        <button data-cmd="amapKey">高德地图密钥设置…</button>
+        <div class="menu-sep"></div>
+        <button data-cmd="locate">经纬度定位…</button>
+        <button data-cmd="gotoNanchang">定位南昌（默认视图）</button>
+        <button data-cmd="zoomIn">放大 <em>+</em></button>
+        <button data-cmd="zoomOut">缩小 <em>-</em></button>
+        <button data-cmd="zoomAll">缩放至全部要素</button>
+        <div class="menu-sep"></div>
+        <button data-cmd="coordGrid">经纬网显示 / 隐藏</button>
+        <button data-cmd="northArrow">指北针显示 / 隐藏</button>
+      </div>
+    </div>
+    <div class="menu" data-menu="edit"><span>编辑<em>(E)</em></span>
+      <div class="menu-drop">
+        <button data-cmd="undo">撤销 <em>Ctrl+Z</em></button>
+        <button data-cmd="redo">重做 <em>Ctrl+Y</em></button>
+        <div class="menu-sep"></div>
+        <button data-cmd="cut">剪切 <em>Ctrl+X</em></button>
+        <button data-cmd="copy">复制 <em>Ctrl+C</em></button>
+        <button data-cmd="paste">粘贴 <em>Ctrl+V</em></button>
+        <button data-cmd="deleteSelected">删除选中 <em>Delete</em></button>
+        <button data-cmd="selectAll">全选 <em>Ctrl+A</em></button>
+        <div class="menu-sep"></div>
+        <button data-cmd="clear">清空要素</button>
+      </div>
+    </div>
+    <div class="menu" data-menu="view"><span>视图<em>(V)</em></span>
+      <div class="menu-drop">
+        <button data-cmd="toggleLayerPanel">图层管理面板</button>
+        <button data-cmd="toggleAdminPanel">行政边界面板</button>
+        <button data-cmd="toggleToolboxPanel">工具箱面板</button>
+        <button data-cmd="toggleAnalysisPanel">数据分析面板</button>
+        <button data-cmd="toggleRightPanel">图元属性面板</button>
+        <div class="menu-sep"></div>
+        <button data-cmd="layerNew">新建图层...</button>
+        <button data-cmd="layerNewGroup">新建分组...</button>
+        <button data-cmd="layerProp">图层属性... <em>Shift+P</em></button>
+        <button data-cmd="layerAttrTable">打开属性表...</button>
+        <button data-cmd="layerToggleText">显示 / 隐藏图元名称 <em>Shift+A</em></button>
+        <button data-cmd="toggleBaseLabels">底图地名注记（显示 / 隐藏）</button>
+        <button data-cmd="unifyBandColors">统一频段配色（跨图层）</button>
+        <button data-cmd="layerZoomActive">缩放至活动图层</button>
+        <button data-cmd="layerDelete">删除当前图层 <em>Ctrl+D</em></button>
+        <div class="menu-sep"></div>
+        <button data-cmd="fmtDegree">坐标格式：度</button>
+        <button data-cmd="fmtDM">坐标格式：度分</button>
+        <button data-cmd="fmtDMS">坐标格式：度分秒</button>
+        <div class="menu-sep"></div>
+        <button data-cmd="toggleStatusBar">状态栏显示 / 隐藏</button>
+        <button data-cmd="fullscreen">全屏 <em>F11</em></button>
+      </div>
+    </div>
+    <div class="menu" data-menu="draw"><span>绘图<em>(G)</em></span>
+      <div class="menu-drop">
+        <button data-cmd="tool_point">点标注</button>
+        <div class="menu-sep"></div>
+        <button data-cmd="tool_line">线标注（折线）</button>
+        <button data-cmd="tool_rect">矩形</button>
+        <button data-cmd="tool_circle">圆</button>
+        <button data-cmd="tool_polygon">多边形</button>
+        <button data-cmd="tool_arrow">箭头</button>
+        <div class="menu-sep"></div>
+        <button data-cmd="measureLocate">坐标定位（经纬度 / XY）</button>
+        <button data-cmd="tool_ruler">测量距离</button>
+        <button data-cmd="tool_area">测量面积</button>
+        <button data-cmd="tool_bearing">测量方位角</button>
+        <button data-cmd="tool_angle">测量夹角</button>
+        <button data-cmd="tool_coord">坐标拾取</button>
+        <button data-cmd="measurePanel">测量结果</button>
+        <div class="menu-sep"></div>
+        <button data-cmd="finishDraw">完成绘制 <em>双击</em></button>
+        <button data-cmd="cancelDraw">取消绘制 <em>Esc</em></button>
+      </div>
+    </div>
+    <div class="menu" data-menu="layout"><span>计算<em>(C)</em></span>
+      <div class="menu-drop">
+        <button data-cmd="analysisLength">统计总长度</button>
+        <button data-cmd="analysisArea">统计总面积</button>
+        <button data-cmd="analysisCenter">计算中心点</button>
+        <button data-cmd="tab_analysis">要素统计</button>
+        <div class="menu-sep"></div>
+        <button data-cmd="measureLocate">坐标定位 / 投影转换</button>
+        <button data-cmd="measurePanel">测量结果面板</button>
+        <button data-cmd="bufferInfo">缓冲区分析说明</button>
+        <button data-cmd="overlayInfo">相交 / 合并说明</button>
+        <div class="menu-sep"></div>
+        <button data-cmd="tab_props">图元属性</button>
+        <button data-cmd="styleDefault">默认样式设置</button>
+        <button data-cmd="gridSettings">经纬网 / 网格设置</button>
+        <button data-cmd="exportPng">输出图片</button>
+        <button data-cmd="print">打印布局</button>
+      </div>
+    </div>
+    <div class="menu" data-menu="tool"><span>工具<em>(T)</em></span>
+      <div class="menu-drop">
+        <button data-cmd="measureLocate">坐标定位 / 投影转换</button>
+        <button data-cmd="tool_ruler">距离量算</button>
+        <button data-cmd="tool_area">面积量算</button>
+        <button data-cmd="tool_bearing">方位角量算</button>
+        <button data-cmd="tool_angle">夹角度量</button>
+        <button data-cmd="measurePanel">测量结果面板</button>
+        <button data-cmd="locate">经纬度定位（快速）</button>
+        <button data-cmd="batchImport">批量坐标定位</button>
+        <div class="menu-sep"></div>
+        <button data-cmd="focusSearch">关键字搜索 <em>Ctrl+F</em></button>
+        <button data-cmd="adminModal">行政区划…</button>
+        <button data-cmd="routeInfo">路径规划说明</button>
+        <div class="menu-sep"></div>
+        <button data-cmd="clearCache">清除缓存 <em>F5</em></button>
+        <button data-cmd="workspace">工作目录设置</button>
+        <button data-cmd="advancedTools">高级工具说明</button>
+      </div>
+    </div>
+    <div class="menu" data-menu="analysis"><span>分析<em>(A)</em></span>
+      <div class="menu-drop">
+        <button data-cmd="tab_analysis">要素统计</button>
+        <button data-cmd="analysisLength">统计总长度</button>
+        <button data-cmd="analysisArea">统计总面积</button>
+        <button data-cmd="analysisCenter">计算中心点</button>
+        <div class="menu-sep"></div>
+        <button data-cmd="bufferInfo">缓冲区分析说明</button>
+        <button data-cmd="overlayInfo">相交 / 合并说明</button>
+      </div>
+    </div>
+    <div class="menu" data-menu="help"><span>帮助<em>(H)</em></span>
+      <div class="menu-drop">
+        <button data-cmd="checkUpdate">检查更新…</button>
+        <button data-cmd="about">关于</button>
+        <button data-cmd="manual">使用说明</button>
+        <button data-cmd="shortcuts">快捷键</button>
+        <button data-cmd="compliance">合规说明</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="main">
+    <!-- 顶部双行工具栏：参照 MobileMap Pro -->
+    <div class="toolwrap" id="toolwrap">
+      <div class="toptoolbar" id="topToolbar1">
+        <div class="tgroup">
+          <button class="tbtn" data-cmd="new" title="新建项目 Ctrl+N">📄</button>
+          <button class="tbtn" data-cmd="open" title="打开项目 / 数据 Ctrl+O">📂</button>
+          <button class="tbtn" data-cmd="save" title="保存项目 Ctrl+S">💾</button>
+          <button class="tbtn" data-cmd="exportPng" title="输出图片">🖼</button>
+        </div><span class="tsep"></span>
+        <div class="tgroup">
+          <button class="tbtn" data-cmd="toggleLayerPanel" title="图层管理">🗺</button>
+          <button class="tbtn" data-cmd="styleDefault" title="图层样式">🎨</button>
+          <button class="tbtn" data-cmd="adminModal" title="行政区划">🌐</button>
+        </div><span class="tsep"></span>
+        <div class="tgroup">
+          <button class="tbtn" data-cmd="zoomIn" title="放大 +">＋</button>
+          <button class="tbtn" data-cmd="zoomOut" title="缩小 -">－</button>
+          <button class="tbtn" data-cmd="zoomAll" title="缩放至全部要素">⛶</button>
+          <button class="tbtn" data-cmd="gotoNanchang" title="定位默认视图">⌖</button>
+        </div><span class="tsep"></span>
+        <div class="tgroup">
+          <button class="tbtn" data-cmd="coordGrid" title="经纬网显示 / 隐藏">▦</button>
+          <button class="tbtn" data-cmd="gridSettings" title="网格设置">⊞</button>
+          <button class="tbtn" data-cmd="northArrow" title="指北针显示 / 隐藏">🧭</button>
+        </div><span class="tsep"></span>
+        <div class="tgroup">
+          <button class="tbtn" data-cmd="undo" title="撤销 Ctrl+Z">↶</button>
+          <button class="tbtn" data-cmd="redo" title="重做 Ctrl+Y">↷</button>
+          <button class="tbtn" data-cmd="deleteSelected" title="删除选中 Del">✂</button>
+        </div><span class="tsep"></span>
+        <div class="tfind" id="tfind">
+          <div class="find-mode-wrap">
+            <button class="tfind-sel" id="findTypeBtn" title="查找方式">定位查找 ▾</button>
+          </div>
+          <input id="topSearchInput" type="text" placeholder="请输入关键字搜索" autocomplete="off">
+          <button class="tfind-go" id="btnTopSearch" title="搜索">🔍 搜索</button>
+          <button class="tstar" id="btnFav" title="收藏当前位置 / 打开收藏夹">★</button>
+        </div>
+        <div class="tright">
+          <button class="tround blue" data-cmd="compliance" title="合规说明">✓</button>
+          <button class="tround green" data-cmd="manual" title="使用说明">?</button>
+          <button class="tround orange" data-cmd="about" title="关于">◎</button>
+          <button class="ttask" data-cmd="toggleTaskList" title="任务列表">▤ 任务列表</button>
+        </div>
+      </div>
+      <div class="toptoolbar" id="topToolbar2">
+        <div class="tgroup">
+          <button class="ttool active" data-tool="pan" title="平移：拖动地图浏览"><span class="tt-ico"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><g fill="currentColor"><rect x="2.9" y="6.6" width="1.9" height="5.2" rx="0.95"/><rect x="5.1" y="3.8" width="1.9" height="8" rx="0.95"/><rect x="7.3" y="2.9" width="1.9" height="8.9" rx="0.95"/><rect x="9.5" y="4.2" width="1.9" height="7.6" rx="0.95"/><path d="M2.9 9.9c0-.6.5-1.1 1.1-1.1h8.5c.6 0 1.1.5 1.1 1.1v1.6a3.9 3.9 0 0 1-3.9 3.9H7.6a4.7 4.7 0 0 1-4.7-4.7z"/></g></svg></span><small>平移</small></button>
+          <button class="ttool" data-tool="select" title="选择：单击选中图元，空白处取消选中"><span class="tt-ico"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M4.1 1.7 4.1 13.1 7 10.2 9 14.3 10.8 13.5 8.8 9.5 12.6 9.5z"/></svg></span><small>选择</small></button>
+        </div><span class="tsep"></span>
+        <div class="tgroup tgroup-labeled tgroup-wide">
+          <span class="tgroup-label">元素选取</span>
+          <button class="ttool" data-tool="boxSelect" title="框选：拖出矩形，选中框内所有图元"><span class="tt-ico"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="1.1" y="1.6" width="9.6" height="7.2" rx="1" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2.2 1.3"/><g fill="var(--primary)"><circle cx="3.5" cy="4" r="0.95"/><circle cx="6.4" cy="6" r="0.95"/><circle cx="8.6" cy="3.4" r="0.95"/></g><path d="M8.9 7.3 8.9 14.6 10.8 12.8 12 15.5 13.2 14.9 12 12.3 14.6 12.3z" fill="var(--primary)" stroke="#ffffff" stroke-width="1.4" stroke-linejoin="round" paint-order="stroke fill"/></svg></span><small>框选</small></button>
+          <button class="ttool" data-tool="polySelect" title="多边形选择：逐点圈选，双击或回车闭合"><span class="tt-ico"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1.6 4.4 6.6 1.2 11.2 3.5 10.4 8.5 4.6 9.7z" fill="none" stroke="currentColor" stroke-width="1.2"/><g fill="var(--primary)"><circle cx="3.4" cy="4.9" r="0.9"/><circle cx="7.1" cy="2.9" r="0.9"/><circle cx="8.4" cy="6.8" r="0.9"/></g><path d="M9 7.3 9 14.6 10.9 12.8 12.1 15.5 13.3 14.9 12.1 12.3 14.7 12.3z" fill="var(--primary)" stroke="#ffffff" stroke-width="1.4" stroke-linejoin="round" paint-order="stroke fill"/></svg></span><small>多边形</small></button>
+        </div><span class="tsep"></span>
+        <div class="tgroup tgroup-labeled">
+          <span class="tgroup-label">标记</span>
+          <button class="ttool" data-tool="point" title="点标注"><span class="tt-ico"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M9.6 2.2 13.8 6.4 6.5 13.7 2.3 13.7 2.3 9.5z" fill="#f59e0b" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/><path d="M9.6 2.2 13.8 6.4 12 8.2 7.8 4z" fill="var(--primary)" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/><circle cx="4.2" cy="11.8" r="1" fill="currentColor"/></svg></span><small>点</small></button>
+          <button class="ttool" data-tool="line" title="线标注">📏<small>线</small></button>
+          <button class="ttool" data-tool="rect" title="矩形">▭<small>矩形</small></button>
+          <button class="ttool" data-tool="circle" title="圆">◯<small>圆</small></button>
+          <button class="ttool" data-tool="polygon" title="多边形">⬡<small>面</small></button>
+          <button class="ttool" data-tool="arrow" title="箭头：点起点再点终点绘制箭头"><span class="tt-ico"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.2 13.8 12.8 3.2M12.8 3.2 7.6 3.6M12.8 3.2 12.4 8.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><small>箭头</small></button>
+        </div><span class="tsep"></span>
+        <div class="tgroup tgroup-labeled">
+          <span class="tgroup-label">测量</span>
+          <button class="ttool" data-cmd="measureLocate" title="坐标定位（WGS84 经纬度 / CGCS2000 大地坐标 XY）"><span class="tt-ico"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="4.4" fill="none" stroke="var(--green)" stroke-width="1.4"/><circle cx="8" cy="8" r="1.4" fill="var(--green)"/><path d="M8 1v2.4M8 12.6V15M1 8h2.4M12.6 8H15" stroke="var(--green)" stroke-width="1.4" stroke-linecap="round"/></svg></span><small>定位</small></button>
+          <button class="ttool" data-tool="ruler" title="测量距离">📏<small>测距</small></button>
+          <button class="ttool" data-tool="area" title="测量面积">▦<small>测面</small></button>
+          <button class="ttool" data-tool="angle" title="测量夹角">∟<small>夹角</small></button>
+          <button class="ttool" data-tool="bearing" title="测量方位角">➤<small>方位角</small></button>
+        </div><span class="tsep"></span>
+        <div class="tgroup tgroup-labeled">
+          <span class="tgroup-label">导入</span>
+          <button id="btnPosImport" class="ttool" title="位置导入"><span class="tt-ico"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 1.6v6.2M5.3 5.2 8 7.9l2.7-2.7" fill="none" stroke="var(--purple)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.6 9.4v2.6a1.4 1.4 0 0 0 1.4 1.4h8a1.4 1.4 0 0 0 1.4-1.4V9.4" fill="none" stroke="var(--purple)" stroke-width="1.5" stroke-linecap="round"/><g fill="var(--purple)"><circle cx="5.2" cy="12" r="0.9"/><circle cx="8" cy="12" r="0.9"/><circle cx="10.8" cy="12" r="0.9"/></g></svg></span><small>位置导入</small></button>
+          <button class="ttool" data-cmd="bsImport" title="导入基站">📡<small>导入基站</small></button>
+          <button class="ttool" data-cmd="ncQuickImport" title="导入总表">🗂<small>导入总表</small></button>
+          <button class="ttool" data-cmd="gridImport" title="导入栅格（5G / 4G 弱覆盖栅格表）"><span class="tt-ico"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="1.6" fill="#ffffff" stroke="#1a73e8" stroke-width="1.6"/><g fill="#e53935"><rect x="3.5" y="3.5" width="2.7" height="2.7"/><rect x="6.8" y="6.8" width="2.7" height="2.7"/><rect x="10.1" y="3.5" width="2.7" height="2.7"/><rect x="3.5" y="10.1" width="2.7" height="2.7"/><rect x="10.1" y="10.1" width="2.7" height="2.7"/></g><g fill="#1a73e8"><rect x="6.8" y="3.5" width="2.7" height="2.7"/><rect x="3.5" y="6.8" width="2.7" height="2.7"/><rect x="10.1" y="6.8" width="2.7" height="2.7"/><rect x="6.8" y="10.1" width="2.7" height="2.7"/></g></svg></span><small>导入栅格</small></button>
+        </div>
+        <div class="tright">
+          <span id="toolHint" class="tool-hint"></span>
+          <button class="ttask" data-cmd="toggleToolboxPanel" title="工具箱">🧰 工具箱</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panels-row">
+    <!-- 左侧停靠面板：图层管理 / 行政边界 / 工具箱 / 数据分析 -->
+    <aside class="leftdock" id="leftDock">
+      <div class="dock-tabs" id="leftTabs">
+        <button class="dtab active" data-ltab="layers">图层管理</button>
+        <button class="dtab" data-ltab="tools">工具箱</button>
+        <button class="dtab" data-ltab="analysis">分析</button>
+      </div>
+
+      <div class="dock-pane" data-lpane="layers">
+        <div class="lp-header">
+          <b>图层管理</b>
+          <div class="lp-actions">
+            <button class="lp-icon" id="btnLayerSearch" title="查找图元 / 收起搜索框">🔍</button>
+            <button class="lp-icon" id="btnLayerPin" title="固定 / 自动隐藏面板">📌</button>
+            <button class="lp-icon" id="btnLayerFloat" title="停靠 / 浮动面板">⊡</button>
+            <button class="lp-icon" id="btnLayerRefresh" title="刷新图层">↻</button>
+            <button class="lp-icon" data-cmd="toggleLayerPanel" title="收起面板">✕</button>
+          </div>
+        </div>
+        <div class="lp-search" id="lpSearchWrap">
+          <input id="layerSearch" type="text" placeholder="输入图元名称搜索" autocomplete="off">
+          <button class="lp-go" id="btnLayerSearchGo" title="搜索选项 / 清除过滤">›</button>
+          <div id="layerSearchOpts" class="lp-search-opts hidden">
+            <div class="lso-title">搜索范围</div>
+            <label><input type="checkbox" data-sopt="byName" checked> 图元名称</label>
+            <label><input type="checkbox" data-sopt="byLayer" checked> 图层名称</label>
+            <label><input type="checkbox" data-sopt="byType" checked> 要素类型</label>
+            <label><input type="checkbox" data-sopt="inAttrs"> 属性值 / 备注</label>
+            <div class="lso-sep"></div>
+            <div class="lso-actions">
+              <button id="btnLayerSearchClear" class="lso-btn">清除过滤</button>
+              <button id="btnLayerSearchIsolate" class="lso-btn primary" title="未命中的图元全部取消勾选，地图上只保留搜索到的图元">仅显示搜索到的图元</button>
+            </div>
+            <div id="layerSearchCount" class="lso-count"></div>
+          </div>
+        </div>
+        <div id="lpNewRow" class="lp-new-row hidden">
+          <input id="lpNewName" type="text" placeholder="输入名称，回车确定">
+          <button id="lpNewOk" class="btn primary sm">确定</button>
+          <button id="lpNewCancel" class="btn ghost sm">取消</button>
+        </div>
+        <div class="lp-tree" id="layerTree"></div>
+        <div class="lp-new-hint">右键图层：合并 / 移出分组、复制粘贴、配准、裁剪、导出、同步包；新建图层在「视图」菜单</div>
+      </div>
+
+      <div class="dock-pane hidden" data-lpane="tools">
+        <div class="lp-header"><b>工具箱</b><span class="tag">本地工具</span></div>
+        <div class="toolbox">
+          <section class="tb-sec">
+            <h4>高程工具</h4>
+            <button class="tb-btn" data-cmd="advancedTools">等高线生成（说明）</button>
+            <button class="tb-btn" data-cmd="advancedTools">高程重构（说明）</button>
+          </section>
+          <section class="tb-sec">
+            <h4>矢量工具</h4>
+            <button class="tb-btn" data-cmd="tool_line">折线标绘</button>
+            <button class="tb-btn" data-cmd="tool_polygon">面标绘</button>
+            <button class="tb-btn" data-cmd="analysisCenter">计算中心点</button>
+            <button class="tb-btn" data-cmd="advancedTools">矢量转换（说明）</button>
+          </section>
+          <section class="tb-sec">
+            <h4>栅格工具</h4>
+            <button class="tb-btn" data-cmd="coordGrid">经纬网显示</button>
+            <button class="tb-btn" data-cmd="exportPng">导出当前视图</button>
+            <button class="tb-btn" data-cmd="coordConvert">投影转换 / XY 互转</button>
+          </section>
+          <section class="tb-sec">
+            <h4>测量工具</h4>
+            <button class="tb-btn" data-cmd="measureLocate">坐标定位 / 投影转换</button>
+            <button class="tb-btn" data-cmd="tool_ruler">测量距离</button>
+            <button class="tb-btn" data-cmd="tool_area">测量面积</button>
+            <button class="tb-btn" data-cmd="tool_bearing">测量方位角</button>
+            <button class="tb-btn" data-cmd="tool_angle">测量夹角</button>
+            <button class="tb-btn" data-cmd="measurePanel">测量结果面板</button>
+          </section>
+          <section class="tb-sec">
+            <h4>其他工具</h4>
+            <button class="tb-btn" data-cmd="tab_tools">工具箱首页</button>
+            <button class="tb-btn" data-cmd="locate">经纬度定位（快速）</button>
+            <button class="tb-btn" data-cmd="batchImport">批量坐标定位</button>
+            <button class="tb-btn" data-cmd="clearCache">清除缓存 F5</button>
+          </section>
+        </div>
+      </div>
+
+      <div class="dock-pane hidden" data-lpane="analysis">
+        <div class="lp-header"><b>数据分析</b><span class="tag">本地计算</span></div>
+        <div class="analysis-summary" id="analysisSummary"></div>
+        <div class="analysis-bars" id="analysisBars"></div>
+        <div class="analysis-actions">
+          <button class="btn ghost sm" data-cmd="analysisLength">总长度</button>
+          <button class="btn ghost sm" data-cmd="analysisArea">总面积</button>
+          <button class="btn ghost sm" data-cmd="analysisCenter">中心点</button>
+        </div>
+      </div>
+    </aside>
+    <div class="dock-resizer" id="leftResizer" title="拖动调整图层面板宽度（双击恢复默认）"></div>
+    <button class="layerpanel-reopen hidden" id="btnLayerOpen" title="展开左侧面板">图层 ☰</button>
+
+    <!-- 地图工作区 -->
+    <div class="stage" id="stage">
+      <div id="map"></div>
+      <!-- 地图全屏：单独把地图工作区全屏，隐藏工具栏与侧栏 -->
+      <button id="mapFullBtn" class="map-full-btn" title="全屏查看地图"><span class="mf-ico">⛶</span><span class="mf-txt">全屏</span></button>
+      <!-- 定位标记：搜索 / 经纬度定位 / 结果点击后，在被定位点落一个 📍（DOM 浮层，随地图平移缩放同步） -->
+      <div id="locatePin" class="locate-pin hidden">
+        <span class="lp-ring"></span>
+        <span class="lp-ring r2"></span>
+        <span class="lp-anchor"></span>
+        <img id="lpPin" class="lp-pin" draggable="false" alt="定位点，可按住拖动" title="按住拖动可调整位置">
+        <span class="lp-card"><b id="lpTxt"></b><button id="lpClose" title="移除该标记">✕</button></span>
+      </div>
+      <div id="placeholder" class="placeholder">
+        <div class="ph-card">
+          <div class="ph-icon">◎</div>
+          <h2>请先配置天地图密钥</h2>
+          <p>本软件不内置任何地图密钥。请先在天地图注册账号并完成实名认证，再创建「浏览器端」应用获取 Key，填入后即可加载合规底图。</p>
+          <button id="btnOpenSettings" class="btn primary">前往配置</button>
+          <a href="https://passport.tianditu.gov.cn/register" target="_blank">① 注册账号（点此直达）</a>
+          <a href="http://lbs.tianditu.gov.cn/" target="_blank">② 开发者门户 · 申请 Key</a>
+        </div>
+      </div>
+      <div id="drawbar" class="drawbar">
+        <span id="drawHint"></span>
+        <button id="btnFinish" class="btn primary sm">完成</button>
+        <button id="btnCancel" class="btn ghost sm">取消</button>
+      </div>
+      <div id="mapTip" class="map-tip hidden"></div>
+      <!-- 测量实时读数：光标附近显示本段距离 / 方位角 / 面积 -->
+      <div id="measureTip" class="measure-tip hidden"></div>
+      <div id="mapDecor" class="map-decor hidden">
+        <div class="compass" title="北">N<br>↑</div>
+        <div class="grid-badge" id="gridBadge">经纬网</div>
+      </div>
+      <div id="bandLegend" class="band-legend hidden">
+        <div class="bl-head"><span>扇区配色 <small class="bl-tip">宏站 · 按图层 · 点击可隐藏</small></span><span class="bl-actions"><button id="blReset" class="hidden" title="恢复显示全部频段">全部</button><button id="blClose" title="关闭">✕</button></span></div>
+        <div id="blItems" class="bl-items"></div>
+      </div>
+      <div id="scaleBar" class="scalebar">
+        <div class="scalebar-bar"><i></i><i class="alt"></i></div>
+        <div class="scalebar-label" id="scaleBarLabel">500 米</div>
+      </div>
+    </div>
+
+    <!-- 右侧停靠面板：图元属性 / 要素列表 -->
+    <aside class="rightdock" id="rightDock">
+      <div class="right-admin" id="rightAdmin">
+        <div class="ra-head" id="raHead"><b>行政边界</b><span>▾</span></div>
+        <div class="ra-items">
+          <button data-admin="中国">中国</button>
+          <button data-admin="全球">全球</button>
+          <button data-admin="清除" title="清除地图上的行政边界轮廓">清除</button>
+        </div>
+      </div>
+      <div class="dock-tabs" id="rightTabs">
+        <button class="dtab active" data-rpane="props">图元属性</button>
+        <button class="dtab" data-rpane="features">要素列表</button>
+      </div>
+      <div class="dock-pane" data-rpane="props">
+        <!-- 框选 / 多边形选择后：所选要素列表 + 字段表（对齐常用地图交互 的「所选要素」） -->
+        <div id="selPanel" class="sel-panel hidden">
+          <div class="sel-panel-head">
+            <b>所选要素</b><span class="sel-count" id="selCountTag">0</span>
+            <button id="btnSelExport" class="sel-exp" title="导出要素信息：按图层勾选后存为 CSV">导出 CSV</button>
+            <button id="btnSelClear" class="sel-x" title="取消全部选择（Esc）">×</button>
+          </div>
+          <div id="selTree" class="sel-tree"></div>
+          <div class="sel-panel-foot" id="selFoot">识别了 0 个要素</div>
+        </div>
+        <div id="selFields" class="sel-fields hidden">
+          <div class="sel-fields-head"><span>字段</span><span>值</span></div>
+          <div id="selFieldsBody" class="sel-fields-body"></div>
+          <div class="sel-fields-actions">
+            <button id="btnSelLocate" class="btn ghost sm">定位</button>
+            <button id="btnSelEdit" class="btn ghost sm" title="切到单要素编辑（显示完整属性表单）">编辑</button>
+            <button id="btnSelDelete" class="btn danger sm">删除所选</button>
+          </div>
+        </div>
+        <div id="propEmpty" class="pane-empty">在地图或图层树中选择一个图元<br>即可查看和编辑属性、样式</div>
+        <div id="propForm" class="prop-form hidden">
+          <div class="prop-head">
+            <span id="propIcon" class="prop-icon">📍</span>
+            <div class="prop-head-main"><b id="propNameText" class="copyable" title="点击复制名称">未命名</b><small id="propKindText">点</small></div>
+            <button id="btnCopyProp" class="prop-copy" title="复制该图元的全部属性（名称 / CGI / 基站属性）">复制</button>
+          </div>
+          <label>名称</label>
+          <input id="propName" type="text">
+          <label>标注文字 / 备注</label>
+          <input id="propText" type="text" placeholder="文本标注内容">
+          <div class="prop-grid">
+            <div><label>编号</label><b id="propId" class="prop-val">—</b></div>
+            <div><label>量算</label><b id="propMeasure" class="prop-val">—</b></div>
+          </div>
+          <div id="propCgiWrap" class="prop-cgi hidden">
+            <label>CGI <small class="bs-tag">小区全球标识 · 点击复制</small></label>
+            <div id="propCgi" class="prop-cgi-val" title="点击复制 CGI">—</div>
+          </div>
+          <label>坐标 / 节点</label>
+          <div id="propCoord" class="prop-coord">—</div>
+          <div id="propBsWrap" class="prop-bs hidden">
+            <label class="prop-bs-head">基站属性 <small class="bs-tag">来自导入数据 · 点击任一行复制</small>
+              <button id="btnCopyBs" class="prop-copy sm" title="复制全部基站属性（制表符分隔，可直接粘贴到 Excel）">复制全部</button>
+            </label>
+            <div id="propBs" class="prop-bs-table"></div>
+          </div>
+          <div id="propStackWrap" class="prop-bs hidden">
+            <label>同址同方位载波 <small class="bs-tag" id="propStackHint"></small></label>
+            <div id="propStack" class="prop-stack"></div>
+          </div>
+          <div id="propGridSrcWrap" class="prop-bs hidden">
+            <label class="prop-bs-head">栅格采样来源 <small class="bs-tag" id="propGridSrcHint">点击任一行可定位来源小区</small></label>
+            <div id="propGridSrc" class="prop-src"></div>
+          </div>
+          <div class="prop-style">
+            <div><label>线 / 符号颜色</label><input id="propColor" type="color"></div>
+            <div><label>填充颜色</label><input id="propFillColor" type="color"></div>
+            <div><label>透明度</label><input id="propOpacity" type="range" min="0" max="100" value="18"></div>
+            <div><label>线宽</label><input id="propWeight" type="number" min="1" max="12" value="3"></div>
+            <div><label>字号</label><input id="propFontSize" type="number" min="8" max="36" value="13"></div>
+          </div>
+          <label class="chk-line"><input id="propVisible" type="checkbox" checked> 显示该图元</label>
+          <div class="prop-actions">
+            <button id="btnPropLocate" class="btn ghost sm">定位</button>
+            <button id="btnPropDelete" class="btn danger sm">删除</button>
+          </div>
+        </div>
+      </div>
+      <div class="dock-pane hidden" data-rpane="features">
+        <div class="lp-header"><b>要素列表</b><span class="tag" id="featCount">0</span></div>
+        <ul id="featList" class="feat-list"></ul>
+      </div>
+    </aside>
+    </div><!-- /panels-row -->
+  </div><!-- /main -->
+
+  <footer class="statusbar" id="statusbar">
+    <span data-status="tip"><i class="dot" id="statusDot"></i><span id="statusText">等待配置图源</span></span>
+    <span class="st-sep"></span>
+    <span data-status="scale">比例尺 <select id="scaleSel" class="st-select" title="选择比例尺"></select></span>
+    <span data-status="elev">高程(SRTM 30) <b id="stElev" class="st-val">—</b><span class="st-note" title="天地图免费服务未提供高程接口">(?)</span></span>
+    <span data-status="coord">坐标 <b id="stCoord" class="st-val">移动鼠标读取</b><b id="stProj" class="st-val st-proj"></b><button id="stFmt" class="st-mini" title="切换坐标格式">度 ▾</button></span>
+    <span data-status="photo">拍摄时间 <b id="stPhoto" class="st-val">无</b></span>
+    <button id="stCrs" class="st-crs" data-status="crs" title="切换坐标系">WGS 84 / CGCS2000 ▾</button>
+    <span data-status="unit">单位 <b id="stUnit" class="st-val">m / m²</b></span>
+    <span class="spacer"></span>
+    <span data-status="privacy">数据全部保存在本机 · 无后端</span>
+  </footer>
+</div>
+
+<!-- 设置 -->
+<div id="settingsModal" class="modal hidden">
+  <div class="modal-card settings-card">
+    <h2>设置</h2>
+    <div class="modal-tabs" id="setTabs">
+      <button class="mtab active" data-stab="general">常规</button>
+      <button class="mtab" data-stab="status">状态栏</button>
+      <button class="mtab" data-stab="style">默认样式</button>
+      <button class="mtab" data-stab="network">代理 / 离线</button>
+    </div>
+    <div class="modal-pane" data-spane="general">
+      <label>天地图 Key (tk) <span id="tkState" class="tk-state"></span></label>
+      <div class="tk-row">
+        <input id="tkInput" type="text" placeholder="请填入浏览器端应用 Key" autocomplete="off">
+        <button id="btnTestTk" class="btn ghost sm" title="用这个 Key 试拉一张底图瓦片和一次行政区划接口">测试</button>
+      </div>
+      <p id="tkWarn" class="warn"></p>
+      <p class="hint tk-help">Key 在天地图控制台「我的应用」中创建，应用类型选「浏览器端」。
+        <a href="#" id="btnTkPortal">打开天地图控制台</a>　<span class="tk-quota">个人账号每服务约 1 万次/日，超量次日恢复。</span></p>
+      <p class="hint tk-help tk-links">
+        <a href="https://passport.tianditu.gov.cn/register" target="_blank">① 注册账号（点此直达）</a>
+        <a href="http://lbs.tianditu.gov.cn/" target="_blank">② 开发者门户 · 申请 Key</a>
+      </p>
+      <hr class="set-sep">
+      <label>高德地图 Key (Web端 JS API) <span class="hint-inline">用于「高德-电子 / 高德-卫星」底图</span></label>
+      <div class="tk-row">
+        <input id="amapKeyInput" type="text" placeholder="高德开放平台申请的 Web端(JS API) Key" autocomplete="off">
+      </div>
+      <label>高德安全密钥 securityJsCode</label>
+      <div class="tk-row">
+        <input id="amapSecInput" type="password" placeholder="2021-12-02 后申请的 Key 必须配安全密钥" autocomplete="off">
+      </div>
+      <p class="hint tk-help">
+        在 <a href="https://console.amap.com/dev/key/app" target="_blank">高德开放平台控制台</a> 创建应用 → 添加 Key，服务平台选「Web端(JS API)」，
+        同时拿到 Key 和安全密钥。密钥只保存在本机配置，软件不内置。切换高德底图前请先填好这两项。
+      </p>
+      <p class="hint tk-help tk-links">
+        <a href="https://lbs.amap.com/" target="_blank">① 高德开放平台（注册 / 登录）</a>
+        <a href="https://console.amap.com/dev/key/app" target="_blank">② 控制台 · 申请 Key</a>
+      </p>
+      <div class="form-row">
+        <div><label>界面主题</label><select id="setTheme"><option value="dark">深色</option><option value="light">浅色</option></select></div>
+        <div><label>坐标格式</label><select id="setCoordFmt"><option value="deg">度</option><option value="dm">度分</option><option value="dms">度分秒</option></select></div>
+      </div>
+      <div class="form-row">
+        <div><label>长度单位</label><select id="setLenUnit"><option value="auto">自动</option><option value="m">米</option><option value="km">千米</option></select></div>
+        <div><label>面积单位</label><select id="setAreaUnit"><option value="auto">自动</option><option value="m2">平方米</option><option value="km2">平方千米</option><option value="ha">公顷</option><option value="mu">亩</option></select></div>
+      </div>
+      <label>工作目录（本地存储位置，由软件自动管理）</label>
+      <input id="setWorkDir" type="text" readonly>
+    </div>
+    <div class="modal-pane hidden" data-spane="status">
+      <p class="hint">勾选需要在底部状态栏显示的项目，点击「应用」立即生效。</p>
+      <div class="check-grid" id="statusChecks">
+        <label><input type="checkbox" data-status-item="scale" checked> 比例尺</label>
+        <label><input type="checkbox" data-status-item="elev" checked> 高程</label>
+        <label><input type="checkbox" data-status-item="coord" checked> 坐标</label>
+        <label><input type="checkbox" data-status-item="photo" checked> 拍摄时间</label>
+        <label><input type="checkbox" data-status-item="crs" checked> 坐标系</label>
+        <label><input type="checkbox" data-status-item="unit" checked> 单位</label>
+        <label><input type="checkbox" data-status-item="privacy" checked> 本地存储提示</label>
+      </div>
+      <label>高程基准</label>
+      <select id="setElevDatum"><option>CGCS2000</option><option>1985 国家高程基准</option><option>COP 高程系统</option></select>
+    </div>
+    <div class="modal-pane hidden" data-spane="style">
+      <p class="hint">设置新建点、线、面图斑默认套用的样式；已有图元可在右侧「图元属性」中单独修改。</p>
+      <div class="style-grid">
+        <label>点 / 线颜色 <input id="setPointColor" type="color" value="#1a73e8"></label>
+        <label>面填充颜色 <input id="setFillColor" type="color" value="#1a73e8"></label>
+        <label>填充透明度 <input id="setFillOpacity" type="range" min="0" max="100" value="18"></label>
+        <label>默认线宽 <input id="setLineWeight" type="number" min="1" max="12" value="3"></label>
+        <label>字体颜色 <input id="setFontColor" type="color" value="#ffffff"></label>
+        <label>默认字号 <input id="setFontSize" type="number" min="8" max="36" value="13"></label>
+      </div>
+    </div>
+    <div class="modal-pane hidden" data-spane="network">
+      <p class="hint">本地版不需要账号与后端。离线模式下，底图仍依赖已网络加载的天地图瓦片；本软件不会缓存或分发第三方瓦片。</p>
+      <label>代理地址（可选，留空表示系统默认）</label>
+      <input id="setProxy" type="text" placeholder="http://127.0.0.1:7890">
+      <label class="chk-line"><input id="setOffline" type="checkbox"> 启用离线模式说明（不下载瓦片）</label>
+    </div>
+    <div class="modal-actions">
+      <button id="btnCancelSettings" class="btn ghost">取消</button>
+      <button id="btnApplySettings" class="btn ghost">应用</button>
+      <button id="btnSaveSettings" class="btn primary">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 经纬度定位 -->
+<div id="locateModal" class="modal hidden">
+  <div class="modal-card small">
+    <h2>经纬度定位</h2>
+    <p class="hint">输入 WGS-84 / CGCS2000 经纬度，地图立即跳转到该位置。</p>
+    <div class="form-row">
+      <div><label>经度</label><input id="locLng" type="text" placeholder="115.853241"></div>
+      <div><label>纬度</label><input id="locLat" type="text" placeholder="28.685801"></div>
+    </div>
+    <label>缩放级别（1-18）</label>
+    <input id="locZoom" type="number" min="1" max="18" value="14">
+    <label>标记图标</label>
+    <div id="pinPicker" class="pin-picker"></div>
+    <div id="pinPickName" class="pin-pick-name">经典红</div>
+    <div class="modal-actions">
+      <button id="btnCancelLocate" class="btn ghost">取消</button>
+      <button id="btnDoLocate" class="btn primary">定位</button>
+    </div>
+  </div>
+</div>
+
+<!-- 行政区划（移动地图工作台风格独立弹窗：六级级联下拉，逐级展示区域） -->
+<div id="adminModal" class="modal hidden">
+  <div class="modal-card admin-modal">
+    <div class="am-head">
+      <span class="am-title"><span class="am-globe">🌐</span> 行政区划</span>
+      <button id="adminModalX" class="am-x" title="关闭">✕</button>
+    </div>
+    <div class="am-grid">
+      <div class="am-cell"><label>洲 / 地区</label><select id="adminSel0"></select></div>
+      <div class="am-cell"><label>国家 / 地区</label><select id="adminSel1"></select></div>
+      <div class="am-cell"><label>省 / 直辖市</label><select id="adminSel2"></select></div>
+      <div class="am-cell"><label>市 / 地区</label><select id="adminSel3"></select></div>
+      <div class="am-cell"><label>区 / 县</label><select id="adminSel4"></select></div>
+      <div class="am-cell"><label>乡镇 / 街道</label><select id="adminSel5"></select></div>
+    </div>
+    <div id="adminModalStatus" class="am-status">默认：亚洲 - 中国 - 江西省。逐级选择即在地图显示对应行政区轮廓。</div>
+    <div class="am-tip">国家—省—市—区县来自天地图官方行政区划服务；<b>乡镇 / 街道</b>由随程序附带的本地边界数据补齐（当前覆盖南昌市 9 个区县共 131 个乡镇 / 街道）。选择任一级都会把轮廓加载为矢量面图层，可用 <code>Shift+A</code> 显示名称、<code>Shift+O</code> 分类配色。</div>
+    <div class="modal-actions am-actions">
+      <button id="adminModalClose" class="btn primary">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 导入 -->
+<div id="importModal" class="modal hidden">
+  <div class="modal-card wide">
+    <h2>导入经纬度 / 矢量数据</h2>
+    <p class="hint">每行一个点，支持「经度, 纬度」或「纬度 经度」；也可粘贴 GeoJSON / KML / CSV，或选择本地文件。</p>
+    <textarea id="importText" rows="10" placeholder="116.397428, 39.90923&#10;117.200000, 39.140000"></textarea>
+    <div class="modal-actions">
+      <button id="btnPickFile" class="btn ghost">选择本地文件</button>
+      <span class="spacer"></span>
+      <button id="btnCancelImport" class="btn ghost">取消</button>
+      <button id="btnDoImport" class="btn primary">导入</button>
+    </div>
+  </div>
+</div>
+
+<!-- 位置导入：名称 / 经度 / 纬度 三项模板批量打点 -->
+<div id="posImportModal" class="modal hidden">
+  <div class="modal-card bs-wizard">
+    <h2>位置导入</h2>
+    <p class="hint">模板表头仅三项：<b>名称,经度,纬度</b>。选择 CSV / TXT / Excel 模板，或直接粘贴表格内容；确认后按经纬度在地图上打点。</p>
+    <div class="bs-step">
+      <div class="bs-step-head"><b>① 数据来源</b></div>
+      <div class="bs-src-row">
+        <button id="posPickFile" class="btn primary">选择本地文件…</button>
+        <button id="posExportTemplate" class="btn emphasis" title="下载带表头的 CSV 模板">导出模板</button>
+        <span id="posFileName" class="bs-fname">未选择文件（也可在下方直接粘贴表格内容）</span>
+      </div>
+      <textarea id="posText" rows="6" placeholder="名称,经度,纬度&#10;南昌八一广场,115.853241,28.685801&#10;滕王阁,115.878900,28.670900"></textarea>
+    </div>
+    <div class="pos-symbol-row">
+      <button id="posSymbolBtn" type="button" class="btn emphasis">图标样式：默认</button>
+      <span class="hint">可选择内置符号样式，统一用于本次导入的点</span>
+    </div>
+    <div id="posWarn" class="warn"></div>
+    <div class="modal-actions">
+      <button id="posCancel" class="btn ghost">取消</button>
+      <button id="posConfirm" class="btn primary">导入并打点</button>
+    </div>
+  </div>
+</div>
+
+<!-- 图标样式选择（内置符号编辑器） -->
+<div id="symbolModal" class="modal hidden">
+  <div class="bm-editor">
+    <div class="bm-head"><span class="bm-head-ico">◉</span><span>图元信息 - 位置点</span><button id="symbolCancel" class="bm-x" title="关闭">×</button></div>
+    <div class="bm-tabs"><span>信息</span><span>标注</span><span class="on">样式</span><span>数据</span><span>属性</span><span>附件</span></div>
+    <div class="bm-body">
+      <div class="bm-lib">
+        <div class="bm-panel-title">符号库</div>
+        <div class="bm-lib-tools">
+          <select id="symbolGroup" title="符号分类">
+            <option value="all">全部</option>
+            <option value="pin">经典图钉</option>
+            <option value="dot">圆点圆环</option>
+            <option value="plate">字母数字</option>
+            <option value="traffic">交通出行</option>
+            <option value="building">建筑生活</option>
+            <option value="nature">自然天气</option>
+            <option value="other">标志活动</option>
+            <option value="arrow">箭头导航</option>
+            <option value="geo">几何符号</option>
+          </select>
+          <input id="symbolSearch" type="text" placeholder="查找：输入名称或编号">
+          <button id="symbolGridIconView" class="bm-view on" title="网格视图">▦</button>
+          <button id="symbolListView" class="bm-view" title="列表视图">☰</button>
+        </div>
+        <div id="symbolGrid" class="bm-grid"></div>
+      </div>
+      <div class="bm-side">
+        <div class="bm-panel-title">当前符号</div>
+        <div id="symbolPreview" class="bm-preview"></div>
+        <label class="bm-check"><input id="symbolFill" type="checkbox" checked> 填充</label>
+        <div class="bm-color-row">
+          <input id="symbolColor" type="color" value="#ea4335">
+          <button id="symbolPickColor" class="bm-picker" title="选择颜色">◧</button>
+          <input id="symbolOpacity" type="range" min="0" max="100" value="100">
+          <span class="bm-pct">100%</span>
+        </div>
+        <div class="bm-field-row">
+          <label>大小 <input id="symbolSize" type="number" min="8" max="64" value="30"></label>
+          <label>旋转角度 <input id="symbolRotation" type="number" min="0" max="360" value="0">°</label>
+        </div>
+        <button id="symbolReset" class="bm-wide">重置</button>
+        <button id="symbolEdit" class="bm-wide">编辑符号 ▾</button>
+        <div id="symbolAdvanced" class="bm-advanced hidden">
+          <label>X 偏移 <input id="symbolOffsetX" type="number" min="-20" max="20" value="0"></label>
+          <label>Y 偏移 <input id="symbolOffsetY" type="number" min="-20" max="20" value="0"></label>
+        </div>
+      </div>
+    </div>
+    <div class="bm-actions">
+      <button id="symbolApply" class="bm-ok">应用</button>
+      <button id="symbolOk" class="bm-ok primary">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 图元属性：对齐常用地图交互「图元信息」六分页；样式页复用现有符号编辑器 -->
+<div id="featurePropModal" class="modal fp-modal hidden">
+  <div class="fp-editor">
+    <div class="fp-head"><span class="fp-head-ico">◉</span><span id="fpTitle">图元信息 - 点位</span><button id="fpClose" class="bm-x" title="关闭">×</button></div>
+    <div class="fp-tabs" id="fpTabs">
+      <button class="fp-tab active" data-fptab="info">信息</button>
+      <button class="fp-tab" data-fptab="label">标注</button>
+      <button class="fp-tab" data-fptab="style">样式</button>
+      <button class="fp-tab" data-fptab="data">数据</button>
+      <button class="fp-tab" data-fptab="attr">属性</button>
+      <button class="fp-tab" data-fptab="attach">附件</button>
+    </div>
+    <div class="fp-content">
+      <div class="fp-pane" data-fppane="info">
+        <div class="fp-panel">
+          <div class="fp-section-title">信息</div>
+          <div class="fp-info-grid">
+            <label>所属图层：</label><span id="fpLayer">—</span>
+            <label>标注：</label><span id="fpLabelText">—</span>
+            <label>坐标：</label><span id="fpCoord">—</span>
+          </div>
+        </div>
+        <div class="fp-pane-foot"><button id="fpInfoLocate" class="bm-wide small">定位到图层列表</button></div>
+      </div>
+      <div class="fp-pane hidden" data-fppane="label">
+        <div class="fp-panel">
+          <label class="fp-check"><input id="fpLabelShow" type="checkbox" checked> 文字显示</label>
+          <div class="fp-form-grid">
+            <div class="fp-field"><label>字体</label><select id="fpLabelFont"><option>Microsoft YaHei UI</option><option>Microsoft YaHei</option><option>SimSun</option><option>Arial</option><option>Consolas</option></select></div>
+            <div class="fp-field"><label>大小</label><select id="fpLabelSize"><option>9</option><option>10</option><option>11</option><option selected>12</option><option>13</option><option>14</option><option>16</option><option>18</option><option>24</option></select></div>
+            <div class="fp-field"><label>颜色</label><input id="fpLabelColor" type="color" value="#ffffff"></div>
+            <div class="fp-field"><label>字体模板</label><select id="fpLabelTemplate"><option value="">默认</option><option value="outline">描边白字</option><option value="shadow">投影黑字</option><option value="plate">底板标签</option></select></div>
+            <div class="fp-field"><label>字体样式</label><button id="fpLabelFontStyle" class="bm-wide" type="button">字体样式</button></div>
+            <div class="fp-field fp-check-field"><label class="fp-check"><input id="fpLabelHalo" type="checkbox"> 晕引线</label></div>
+          </div>
+          <div class="fp-section-title">操作</div>
+          <div class="fp-form-grid fp-op-grid">
+            <div class="fp-field"><label>旋转角度</label><input id="fpLabelRotation" type="number" min="-360" max="360" step="1" value="0"></div>
+            <div class="fp-field"><label>X方向偏移</label><input id="fpLabelOffsetX" type="number" min="-80" max="80" step="1" value="0"></div>
+            <div class="fp-field"><label>Y方向偏移</label><input id="fpLabelOffsetY" type="number" min="-80" max="80" step="1" value="0"></div>
+            <div class="fp-field fp-align"><label>对齐方式</label><div class="fp-align-btns"><button type="button" data-fpalign="left">◧</button><button type="button" data-fpalign="center" class="on">▣</button><button type="button" data-fpalign="right">◨</button><button type="button" data-fpalign="top">▤</button><button type="button" data-fpalign="bottom">▦</button></div></div>
+          </div>
+          <div class="fp-section-title">换行</div>
+          <label class="fp-check"><input id="fpLabelWrap" type="checkbox"> 自动换行</label>
+          <div id="fpLabelPreviewBox" class="fp-label-preview"><div id="fpLabelPreview">标注Abc</div></div>
+        </div>
+      </div>
+      <div class="fp-pane hidden" data-fppane="style">
+        <div id="fpStyleHost" class="fp-style-host"></div>
+      </div>
+      <div class="fp-pane hidden" data-fppane="data">
+        <div class="fp-panel">
+          <div class="fp-data-grid">
+            <label>经度：</label><input id="fpLng" type="text">
+            <label>纬度：</label><input id="fpLat" type="text">
+            <label>海拔：</label><input id="fpElev" type="text" placeholder="0.00 米">
+          </div>
+        </div>
+        <div class="fp-pane-foot right">
+          <label>导出格式：</label><select id="fpDataFmt"><option value="default">默认</option><option value="json">JSON</option><option value="csv">CSV</option><option value="kml">KML</option></select>
+          <button id="fpDataExport" class="bm-wide small">导出</button><button id="fpDataCopy" class="bm-wide small">复制内容</button>
+        </div>
+      </div>
+      <div class="fp-pane hidden" data-fppane="attr">
+        <div class="fp-panel fp-table-wrap">
+          <table class="fp-attr-table"><thead><tr><th></th><th>属性名</th><th>属性值</th></tr></thead><tbody id="fpAttrBody"></tbody></table>
+        </div>
+        <div class="fp-pane-foot"><button id="fpAttrOpen" class="bm-wide small">打开属性表...</button></div>
+      </div>
+      <div class="fp-pane hidden" data-fppane="attach">
+        <div id="fpAttachList" class="fp-attach-list"></div>
+        <div class="fp-pane-foot">
+          <button id="fpAttachPrev" class="bm-wide small">上一张</button><button id="fpAttachNext" class="bm-wide small">下一张</button>
+          <span class="fp-spacer"></span>
+          <button id="fpAttachAdd" class="bm-wide small">添加</button>
+          <span class="fp-more-wrap"><button id="fpAttachMore" class="bm-wide small">更多操作 ▾</button>
+            <span id="fpAttachMenu" class="ctx-menu hidden">
+              <span class="ctx-item" data-fpatt="open">打开 / 复制路径</span>
+              <span class="ctx-item" data-fpatt="remove">移除当前附件</span>
+              <span class="ctx-item" data-fpatt="clear">清空全部附件</span>
+            </span>
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="fp-actions">
+      <button id="fpApply" class="bm-ok">应用</button><button id="fpOk" class="bm-ok primary">确定</button><button id="fpCancel" class="bm-ok ghost">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- 基站专用导入向导 -->
+<div id="bsModal" class="modal hidden">
+  <div class="modal-card bs-wizard">
+    <h2>导入基站表</h2>
+    <p class="hint">默认支持统一模板（10 列：<b>基站名称,经度,纬度,方位角,频段,PCI,CGI,运营商,波束宽度(°),挂高/海拔</b>），选文件即自动识别列；也兼容其他表头，可手动校正。支持 CSV / TXT / Excel（.xlsx / .xls）与坐标转换。扇区只作方位示意，不按覆盖半径绘制。<br><b>要和弱覆盖栅格关联</b>，必须带 <b>CGI</b>（格式 <code>460-00-gNBID-CellID</code>，4G/5G 通用）；没有 CGI 时可改为提供 <b>gNBID / CellID</b> 两列，程序会自动拼。</p>
+
+    <div class="bs-step">
+      <div class="bs-step-head"><b>① 数据来源</b></div>
+      <div class="bs-src-row">
+        <button id="bsPickFile" class="btn primary">选择本地文件…</button>
+        <button id="bsExportTemplate" class="btn emphasis" title="下载带统一表头的 CSV 模板，可用 Excel 打开">导出模板</button>
+        <span id="bsFileName" class="bs-fname">未选择文件（也可在下方直接粘贴表格内容）</span>
+      </div>
+      <textarea id="bsText" rows="4" placeholder="基站名称,经度,纬度,方位角,频段,PCI,CGI&#10;南昌八一广场站,115.853241,28.685801,30,D3,12,460-00-914811-141"></textarea>
+      <button id="bsParse" class="btn primary">解析表格</button>
+    </div>
+
+    <div id="bsConfig" class="bs-step hidden">
+      <div class="bs-step-head"><b>② 列映射与参数</b><span id="bsParseInfo" class="bs-info"></span></div>
+      <div id="bsTargetBox" class="bs-target">
+        <div class="bs-target-title">导入到</div>
+        <label class="bs-target-row"><input id="bsModeNew" type="radio" name="bsTargetMode" value="new" checked>
+          <span>新建图层</span><input id="bsNewLayerName" class="bs-target-name" type="text" placeholder="图层名称" maxlength="60"></label>
+        <label class="bs-target-row"><input id="bsModeMerge" type="radio" name="bsTargetMode" value="merge">
+          <span>合并到当前图层</span><b id="bsTargetName" class="bs-target-cur"></b></label>
+        <div id="bsTargetLocked" class="bs-target-locked hidden"></div>
+      </div>
+      <div class="bs-fields" id="bsFields"></div>
+      <div class="bs-params">
+        <label>源坐标系
+          <select id="bsSrcCrs">
+            <option value="WGS84">WGS-84 / CGCS2000（推荐）</option>
+            <option value="GCJ02">GCJ-02（高德 / 腾讯）</option>
+            <option value="BD09">BD-09（百度）</option>
+          </select>
+        </label>
+        <label>默认波束宽度(°) <input id="bsBeam" type="number" min="5" max="360" value="65"></label>
+        <label>方位示意长度(米) <input id="bsRadius" type="number" min="50" max="2000" value="350" title="仅控制方位扇形的显示大小，不代表实际覆盖范围"></label>
+        <label>扇区分色依据
+          <select id="bsColorMode">
+            <option value="mobile">移动按频段·其他统一（推荐）</option>
+            <option value="band">按频段</option>
+            <option value="operator">按运营商</option>
+            <option value="pci">按小区ID</option>
+            <option value="uniform">统一单色（不按频段分色）</option>
+          </select>
+        </label>
+        <label class="chk-line"><input id="bsMakeSector" type="checkbox" checked> 生成方位角扇区 <span style="color:var(--muted);font-size:11px">（上万行建议取消，仅导站点更流畅）</span></label>
+        <label class="chk-line"><input id="bsAddStation" type="checkbox" checked> 同时生成站点</label>
+      </div>
+    </div>
+
+    <div id="bsPreviewWrap" class="bs-step hidden">
+      <div class="bs-step-head"><b>③ 数据预览</b><span id="bsPreviewInfo" class="bs-info"></span></div>
+      <div class="bs-preview-box"><table id="bsPreview" class="bs-preview"></table></div>
+    </div>
+
+    <div class="modal-actions">
+      <span id="bsWarn" class="bs-warn"></span>
+      <span class="spacer"></span>
+      <button id="bsCancel" class="btn ghost">取消</button>
+      <button id="bsDoImport" class="btn primary hidden">导入到图层</button>
+    </div>
+  </div>
+</div>
+
+<!-- 南昌基站总表导入 -->
+<div id="ncQuickModal" class="modal hidden">
+  <div class="modal-card">
+    <h2>南昌基站总表导入</h2>
+    <p class="hint">自己选择总表文件（CSV / TXT / Excel），每个文件生成一个基站图层；两项可以只选其中一个。</p>
+    <div class="nc-file-row">
+      <label>5G总表：</label>
+      <button class="btn ghost nc-pick" data-nc-pick="5g">选择文件…</button>
+      <span id="nc5gPath" class="nc-path">未选择</span>
+    </div>
+    <div class="nc-file-row">
+      <label>4G总表：</label>
+      <button class="btn ghost nc-pick" data-nc-pick="4g">选择文件…</button>
+      <span id="nc4gPath" class="nc-path">未选择</span>
+    </div>
+    <div class="nc-option-row">
+      <label>是否区分频段：</label>
+      <label class="nc-radio"><input type="radio" name="ncSplitBand" value="yes" checked> 是</label>
+      <label class="nc-radio"><input type="radio" name="ncSplitBand" value="no"> 否</label>
+    </div>
+    <div class="nc-option-row">
+      <label>是否区分宏站室分：</label>
+      <label class="nc-radio"><input type="radio" name="ncSplitType" value="yes" checked> 是</label>
+      <label class="nc-radio"><input type="radio" name="ncSplitType" value="no"> 否</label>
+    </div>
+    <div class="modal-actions">
+      <span id="ncQuickStatus" class="hint"></span>
+      <span class="spacer"></span>
+      <button id="ncQuickCancel" class="btn ghost">取消</button>
+      <button id="ncQuickLoad" class="btn primary">生成图层</button>
+    </div>
+  </div>
+</div>
+
+<!-- 栅格导入（5G / 4G 弱覆盖 50m 网格） -->
+<div id="gridImportModal" class="modal hidden">
+  <div class="modal-card">
+    <h2>导入 5G / 4G 栅格</h2>
+    <p class="hint">选择运营商下发的 50m 栅格明细表（CSV / TXT，每行一个网格，带 lon/lat 与 WKT 边界），
+      软件按网格边界生成面要素、自动分级配色并缩放到数据范围；下列两项可以只选其中一个，也可以都选。</p>
+    <div class="grid-file-cols">
+      <div class="grid-file-col">
+        <label>5G 弱覆盖栅格</label>
+        <button class="btn ghost" data-grid-pick="weak">选择文件…</button>
+        <span id="gridWeakPath" class="nc-path">未选择</span>
+      </div>
+      <div class="grid-file-col">
+        <label>4G 弱覆盖栅格</label>
+        <button class="btn ghost" data-grid-pick="weak4g">选择文件…</button>
+        <span id="gridWeak4gPath" class="nc-path">未选择</span>
+      </div>
+    </div>
+    <p class="hint grid-file-tip grid-tip-wide">弱覆盖按<b>平均 RSRP</b> 着色：5G 以 <b>-110</b> 为界分深红 / 橙两色；4G 统一显示红色，不再分档（5G / 4G 可只选一个，也可都选）</p>
+    <div class="modal-actions">
+      <span id="gridImportStatus" class="hint"></span>
+      <span class="spacer"></span>
+      <button id="gridImportCancel" class="btn ghost">取消</button>
+      <button id="gridImportLoad" class="btn primary">导入</button>
+    </div>
+  </div>
+</div>
+
+<!-- 任务列表 -->
+<div id="taskPanel" class="task-panel hidden">
+  <div class="tp-head"><b>任务列表</b><button id="tpClose" title="关闭">✕</button></div>
+  <div id="tpBody" class="tp-body">
+    <div class="tp-item"><span class="tp-dot ok"></span><span>底图服务：天地图（合规图源）</span></div>
+    <div class="tp-item"><span class="tp-dot ok"></span><span>密钥：本机配置，未入库</span></div>
+    <div class="tp-item"><span class="tp-dot ok"></span><span>数据存储：纯本地，无后端</span></div>
+    <div class="tp-item"><span class="tp-dot info"></span><span id="tpFeature">当前要素：0 个</span></div>
+  </div>
+</div>
+
+<!-- 搜索工作台：分类搜索 / 路径规划 / 公交路线 -->
+<div id="searchWorkbench" class="sw-panel hidden">
+  <div class="sw-head"><b id="swTitle">搜索</b><button id="swClose" title="关闭">✕</button></div>
+
+  <div class="sw-body" data-sw="category">
+    <p class="sw-hint">在当前地图视野内检索同类 POI，结果可一键加载到图层。</p>
+    <label>检索关键字</label>
+    <input id="swCatKw" type="text" placeholder="如：加油站、医院、停车场、学校">
+    <label>检索范围</label>
+    <div class="sw-row">
+      <select id="swCatScope">
+        <option value="view">当前视野</option>
+        <option value="admin">指定行政区</option>
+      </select>
+      <input id="swCatAdmin" type="text" placeholder="行政区名，如 南昌" class="hidden">
+    </div>
+    <div class="sw-quick">
+      <span>快捷：</span>
+      <button class="sw-chip" data-cat="加油站">加油站</button>
+      <button class="sw-chip" data-cat="医院">医院</button>
+      <button class="sw-chip" data-cat="停车场">停车场</button>
+      <button class="sw-chip" data-cat="学校">学校</button>
+      <button class="sw-chip" data-cat="银行">银行</button>
+    </div>
+    <div class="sw-actions"><button id="swCatBtn" class="btn primary sm">查询</button></div>
+  </div>
+
+  <div class="sw-body hidden" data-sw="route">
+    <p class="sw-hint">输入或拾取起点、终点，规划驾车路线并加载到地图。</p>
+    <div class="sw-endpoints">
+      <div class="sw-ep">
+        <label>起点</label>
+        <div class="sw-row">
+          <input id="swRouteOrig" type="text" placeholder="地名或 115.85,28.68">
+          <button class="sw-pick" data-pick="orig" title="在地图上拾取">⌖</button>
+        </div>
+      </div>
+      <div class="sw-ep">
+        <label>终点</label>
+        <div class="sw-row">
+          <input id="swRouteDest" type="text" placeholder="地名或 115.89,28.74">
+          <button class="sw-pick" data-pick="dest" title="在地图上拾取">⌖</button>
+        </div>
+      </div>
+    </div>
+    <label>路线偏好</label>
+    <select id="swRouteStyle">
+      <option value="0">推荐路线</option>
+      <option value="1">速度优先</option>
+      <option value="2">避免拥堵</option>
+      <option value="3">避免高速</option>
+    </select>
+    <div class="sw-actions"><button id="swRouteBtn" class="btn primary sm">规划路线</button></div>
+  </div>
+
+  <div class="sw-body hidden" data-sw="transit">
+    <p class="sw-hint">查询两地之间的公交换乘方案，可加载线路到地图。</p>
+    <div class="sw-endpoints">
+      <div class="sw-ep">
+        <label>起点</label>
+        <div class="sw-row">
+          <input id="swTransOrig" type="text" placeholder="地名或 115.85,28.68">
+          <button class="sw-pick" data-pick="transorig" title="在地图上拾取">⌖</button>
+        </div>
+      </div>
+      <div class="sw-ep">
+        <label>终点</label>
+        <div class="sw-row">
+          <input id="swTransDest" type="text" placeholder="地名或 115.89,28.74">
+          <button class="sw-pick" data-pick="transdest" title="在地图上拾取">⌖</button>
+        </div>
+      </div>
+    </div>
+    <label>规划偏好</label>
+    <select id="swTransType">
+      <option value="1">较快捷</option>
+      <option value="2">少换乘</option>
+      <option value="4">少步行</option>
+      <option value="8">不坐地铁</option>
+    </select>
+    <div class="sw-actions"><button id="swTransBtn" class="btn primary sm">查询公交</button></div>
+  </div>
+
+  <div class="sw-body hidden" data-sw="fav">
+    <p class="sw-hint">常用点位保存在本机，点击即可快速定位。</p>
+    <div id="swFavList" class="sw-fav-list"></div>
+  </div>
+
+  <div id="swResult" class="sw-result hidden"></div>
+</div>
+
+<!-- 信息 -->
+<!-- 导出所选要素：先勾选图层目录，再选保存文件夹，每个图层一个 CSV -->
+<div id="selExportModal" class="modal hidden">
+  <div class="modal-card sel-exp-card">
+    <h2 id="selExpTitle">导出要素信息</h2>
+    <p class="hint">勾选需要导出的图层，每个图层单独存成一个 CSV 文件（Excel 可直接打开）。</p>
+    <div class="sel-exp-bar">
+      <label class="sel-exp-all"><input type="checkbox" id="selExpAll" checked> 全选</label>
+      <span id="selExpSummary" class="sel-exp-sum"></span>
+    </div>
+    <div id="selExpList" class="sel-exp-list"></div>
+    <div class="modal-actions">
+      <button id="btnSelExpCancel" class="btn ghost">取消</button>
+      <button id="btnSelExpOk" class="btn primary">确定导出</button>
+    </div>
+  </div>
+</div>
+
+<div id="infoModal" class="modal hidden">
+  <div class="modal-card">
+    <h2 id="infoTitle">关于</h2>
+    <div id="infoBody" class="info-body"></div>
+    <div class="modal-actions"><button id="btnCloseInfo" class="btn primary">关闭</button></div>
+  </div>
+</div>
+
+<!-- 图层右键菜单（逐项对照 MobileMap「新建图层」右键菜单：顺序 / 分组 / 快捷键 / 子菜单） -->
+<div id="layerCtxMenu" class="ctx-menu hidden">
+  <div class="ctx-item" data-act="setActive"><span class="ctx-ico">📌</span><span>设为活动图层</span></div>
+  <div class="ctx-item" data-act="bsImportLayer"><span class="ctx-ico">📡</span><span>基站导入到此图层...</span></div>
+  <div class="ctx-item" data-act="zoomLayer"><span class="ctx-ico">ℹ</span><span>缩放至当前图层</span></div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" data-act="newGroup"><span class="ctx-ico"></span><span>新建组...</span></div>
+  <div class="ctx-item has-sub" data-act="mergeInto"><span class="ctx-ico"></span><span>合并为</span><span class="ctx-arrow">▸</span></div>
+  <div class="ctx-item" data-act="moveOutGroup"><span class="ctx-ico"></span><span>移出分组...</span></div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" data-act="moveUp"><span class="ctx-ico">⤒</span><span>上移</span></div>
+  <div class="ctx-item" data-act="moveDown"><span class="ctx-ico">⤓</span><span>下移</span></div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" data-act="copyLayer"><span class="ctx-ico">⧉</span><span>复制</span><span class="ctx-key">Ctrl+C</span></div>
+  <div class="ctx-item" data-act="pasteLayer"><span class="ctx-ico">📋</span><span>粘贴</span><span class="ctx-key">Ctrl+V</span></div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" data-act="attrTable"><span class="ctx-ico">▦</span><span>打开属性表...</span></div>
+  <div class="ctx-item" data-act="backfillSamples"><span class="ctx-ico">🧩</span><span>补齐栅格采样明细...</span></div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item has-sub" data-act="hideObjects"><span class="ctx-ico">👁</span><span>隐藏对象</span><span class="ctx-arrow">▸</span></div>
+  <div class="ctx-item" data-act="filter"><span class="ctx-ico"></span><span>筛选/过滤...</span></div>
+  <div class="ctx-item" data-act="clearFilter"><span class="ctx-ico"></span><span>取消过滤</span></div>
+  <div class="ctx-item checkable" data-act="showText"><span class="ctx-check">✓</span><span>显示图元名称</span><span class="ctx-key">Shift+A</span></div>
+  <div class="ctx-item" data-act="labelField"><span class="ctx-ico"></span><span>选择图元名称...</span><span class="ctx-key">Shift+S</span></div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" data-act="rename"><span class="ctx-ico">☑</span><span>重命名...</span><span class="ctx-key">F2</span></div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" data-act="georef"><span class="ctx-ico"></span><span>套合配准...</span></div>
+  <div class="ctx-item" data-act="viewClip"><span class="ctx-ico"></span><span>视图裁剪...</span></div>
+  <div class="ctx-item" data-act="layerClip"><span class="ctx-ico"></span><span>图层裁剪...</span></div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" data-act="layerStyle"><span class="ctx-ico"></span><span>样式...</span><span class="ctx-key">Shift+O</span></div>
+  <div class="ctx-item" data-act="layerProp"><span class="ctx-ico">ℹ</span><span>属性...</span><span class="ctx-key">Shift+P</span></div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" data-act="exportVector"><span class="ctx-ico"></span><span>导出矢量(文件)...</span></div>
+  <div class="ctx-item" data-act="saveLayerAs"><span class="ctx-ico"></span><span>另存图层为文件（.gmlyr，可双击打开）</span></div>
+  <div class="ctx-item" data-act="exportRaster"><span class="ctx-ico"></span><span>导出栅格(图片)...</span></div>
+  <div class="ctx-item" data-act="exportArchive"><span class="ctx-ico"></span><span>导出文件/照片(存档)</span></div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" data-act="clearCache"><span class="ctx-ico">🚀</span><span>清除缓存</span><span class="ctx-key">F5</span></div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" data-act="delete"><span class="ctx-ico">🗑</span><span>删除图层</span></div>
+</div>
+
+<!-- 点位右键菜单：逐项对照 MobileMap 截图（顺序 / 分组 / 快捷键 / 子菜单） -->
+<div id="featureCtxMenu" class="ctx-menu hidden">
+  <div class="ctx-item has-sub" data-act="fzOrder"><span class="ctx-ico">▤</span><span>置于</span><span class="ctx-arrow">▸</span></div>
+  <div class="ctx-item" data-act="fCopy"><span class="ctx-ico">⧉</span><span>复制</span><span class="ctx-key">Ctrl+C</span></div>
+  <div class="ctx-item" data-act="fCut"><span class="ctx-ico">✂</span><span>剪切</span></div>
+  <div class="ctx-item" data-act="fDelete"><span class="ctx-ico">🗑</span><span>删除</span></div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" data-act="fLocate"><span class="ctx-ico">⌖</span><span>定位到当前矢量</span></div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item disabled ctx-section"><span>数学计算</span></div>
+  <div class="ctx-item has-sub" data-act="fCenter"><span class="ctx-ico">◉</span><span>以点为中心</span><span class="ctx-arrow">▸</span></div>
+  <div class="ctx-item has-sub" data-act="fLink"><span class="ctx-ico">⤳</span><span>点连成线</span><span class="ctx-arrow">▸</span></div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" data-act="fBuffer"><span class="ctx-ico">◎</span><span>生成缓冲区...</span></div>
+  <div class="ctx-item" data-act="fColorToArea"><span class="ctx-ico">◨</span><span>应用点颜色方案到面</span></div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item disabled ctx-section"><span>空间计算</span></div>
+  <div class="ctx-item" data-act="fElevation"><span class="ctx-ico">▲</span><span>拾取高程...</span></div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" data-act="fStyle"><span class="ctx-ico">◈</span><span>样式...</span><span class="ctx-key">Shift+O</span></div>
+  <div class="ctx-item" data-act="fProp"><span class="ctx-ico">ℹ</span><span>属性...</span><span class="ctx-key">Shift+P</span></div>
+  <div class="ctx-item" data-act="fAttach"><span class="ctx-ico">📎</span><span>附件...</span></div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" data-act="fExportVector"><span class="ctx-ico">⇩</span><span>导出矢量(文件)...</span></div>
+  <div class="ctx-item" data-act="fExportRaster"><span class="ctx-ico">▧</span><span>导出栅格(图片)...</span></div>
+  <div class="ctx-item" data-act="fExportArchive"><span class="ctx-ico">📦</span><span>导出文件/照片(存档)</span></div>
+</div>
+
+<!-- 我的矢量图层（总根节点）右键菜单：逐项对照 MobileMap 截图（顺序 / 文案 / 快捷键 / 勾选态） -->
+<div id="vectorRootCtxMenu" class="ctx-menu hidden">
+  <div class="ctx-item" data-act="newLayer"><span class="ctx-ico">🗂</span><span>新建图层...</span></div>
+  <div class="ctx-item" data-act="newGroup"><span class="ctx-ico">📁</span><span>新建分组...</span></div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" data-act="pasteLayer"><span class="ctx-ico">📋</span><span>粘贴图层</span><span class="ctx-key">Ctrl+V</span></div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" data-act="delete"><span class="ctx-ico">🗑</span><span>删除图层</span></div>
+  <div class="ctx-item" data-act="clearCache"><span class="ctx-ico">🧹</span><span>清除缓存</span><span class="ctx-key">F5</span></div>
+  <div class="ctx-item checkable" data-act="textCluster"><span class="ctx-check">✓</span><span>文本聚合</span></div>
+  <div class="ctx-item checkable" data-act="sectorClamp"><span class="ctx-check">✓</span><span>扇区大小自适应</span></div>
+  <div class="ctx-item checkable" data-act="sectorStack"><span class="ctx-check">✓</span><span>同址多载波同心分层</span></div>
+  <div class="ctx-item" data-act="sectorSize"><span class="ctx-ico">◔</span><span>扇区尺寸...</span></div>
+  <div class="ctx-item checkable" data-act="treeWrapName"><span class="ctx-check">✓</span><span>图层树名称换行显示</span></div>
+  <div class="ctx-item" data-act="zoomAll"><span class="ctx-ico">🔍</span><span>缩放至所有矢量范围</span></div>
+  <div class="ctx-item" data-act="moveDown"><span class="ctx-ico">⤓</span><span>下移</span></div>
+  <div class="ctx-item" data-act="moveUp"><span class="ctx-ico">⤒</span><span>上移</span></div>
+  <div class="ctx-item" data-act="viewClip"><span class="ctx-ico">✂</span><span>视图裁剪...</span></div>
+</div>
+<!-- 右键菜单二级菜单（合并为 / 隐藏对象） -->
+<div id="ctxSubMenu" class="ctx-menu ctx-submenu hidden"></div>
+
+<!-- 右键菜单通用对话框（过滤 / 名称字段 / 套合配准 / 裁剪 / 导出 / 同步包） -->
+<div id="ctxDialog" class="modal ctx-dlg hidden">
+  <div class="modal-card">
+    <h2 id="ctxDlgTitle">图层操作</h2>
+    <div id="ctxDlgBody" class="ctx-dlg-body"></div>
+    <div class="modal-actions">
+      <span id="ctxDlgNote" class="ctx-dlg-note"></span>
+      <button id="ctxDlgCancel" class="btn ghost sm">取消</button>
+      <button id="ctxDlgOk" class="btn primary sm">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 图层属性：信息 / 标注 / 样式（逐页对照 MobileMap「图层属性」对话框，样式页沿用自带符号库） -->
+<div id="layerPropModal" class="modal fp-modal hidden">
+  <div class="fp-editor lpp-editor">
+    <div class="fp-head"><span class="fp-head-ico">◧</span><span id="lppTitle">图层属性 - 新建图层</span><button id="lppClose" class="bm-x" title="关闭">×</button></div>
+    <div class="fp-tabs" id="lppTabs">
+      <button class="fp-tab active" data-lptab="info">信息</button>
+      <button class="fp-tab" data-lptab="label">标注</button>
+      <button class="fp-tab" data-lptab="style">样式</button>
+    </div>
+    <div class="fp-content">
+      <div class="fp-pane" data-lppane="info">
+        <div class="fp-panel">
+          <fieldset class="lpp-group"><legend>常规</legend>
+            <div class="lpp-grid2">
+              <label>名称：</label><input id="lppName" type="text">
+              <label>大小合计：</label><span id="lppSize" class="lpp-val">—</span>
+              <label>最后修改：</label><span id="lppModified" class="lpp-val">—</span>
+            </div>
+            <label class="fp-check lpp-inline"><input id="lppActive" type="checkbox"> 设为活动图层（新绘制的图元自动加入本图层）</label>
+          </fieldset>
+          <fieldset class="lpp-group"><legend>属性</legend>
+            <div class="lpp-grid2">
+              <label>要素总数：</label><span id="lppCount" class="lpp-val">—</span>
+              <label>图层范围：</label><span id="lppBounds" class="lpp-val">—</span>
+              <label>几何类型：</label><span id="lppKind" class="lpp-val">—</span>
+              <label>数据源编码：</label><select id="lppEncoding"><option>UTF-8</option><option>GBK</option><option>GB18030</option></select>
+            </div>
+          </fieldset>
+          <fieldset class="lpp-group"><legend>显示控制</legend>
+            <div class="lpp-radio-row">
+              <label class="lpp-radio"><input type="radio" name="lppScaleMode" id="lppScaleAuto" value="auto" checked> 不指定显示范围</label>
+              <label class="lpp-radio"><input type="radio" name="lppScaleMode" id="lppScaleFixed" value="fixed"> 指定显示范围</label>
+            </div>
+            <div class="lpp-grid2 lpp-scale-grid">
+              <label>最小比例：</label><select id="lppMinScale"></select>
+              <label>最大比例：</label><select id="lppMaxScale"></select>
+            </div>
+            <p class="lpp-note">*显示控制是指控制该图层在指定比例尺范围内显示</p>
+          </fieldset>
+        </div>
+      </div>
+      <div class="fp-pane hidden" data-lppane="label">
+        <div class="fp-panel">
+          <div class="lpp-grid2 lpp-kind-row">
+            <label>要素类型：</label><select id="lppKindSel" disabled><option value="point">点</option><option value="line">线</option><option value="area">面</option></select>
+          </div>
+          <fieldset class="lpp-group"><legend>显示名称</legend>
+            <div class="lpp-name-row">
+              <label>选择属性为图元名称：</label>
+              <select id="lppLabelField"></select>
+              <button type="button" id="lppExprBtn" class="bm-wide small lpp-mini">表达式...</button>
+            </div>
+            <div id="lppExprRow" class="lpp-name-row hidden">
+              <label>标注表达式：</label>
+              <input id="lppExpr" type="text" placeholder='[name] + " " + [频段]'>
+            </div>
+            <div class="lpp-expr-preview">预览：<span id="lppExprPreview">—</span></div>
+          </fieldset>
+          <fieldset class="lpp-group"><legend><label class="lpp-legend-chk"><input id="lppShowText" type="checkbox"> 文字显示</label></legend>
+            <div class="lpp-form-grid">
+              <div class="fp-field"><label>字体</label><select id="lppFont">
+                <option>Microsoft YaHei UI</option><option>Microsoft YaHei</option><option>SimSun</option>
+                <option>SimHei</option><option>Arial</option><option>Consolas</option>
+              </select></div>
+              <div class="fp-field"><label>大小</label><input id="lppFontSize" type="number" min="6" max="72" step="1" value="12"></div>
+              <div class="fp-field"><label>颜色</label><input id="lppFontColor" type="color" value="#ffffff"></div>
+              <div class="fp-field"><label>字体模板</label><select id="lppFontTpl">
+                <option value="">默认</option><option value="outline">描边白字</option>
+                <option value="shadow">投影黑字</option><option value="plate">底板标签</option>
+              </select></div>
+              <div class="fp-field"><label>字体样式</label><button id="lppFontStyle" type="button" class="bm-wide small lpp-mini">字体样式</button></div>
+              <div class="fp-field fp-check-field"><label class="fp-check"><input id="lppLeader" type="checkbox"> 牵引线</label></div>
+            </div>
+            <div class="fp-section-title">操作</div>
+            <div class="lpp-form-grid lpp-op-grid">
+              <div class="fp-field"><label>旋转角度</label><input id="lppRotation" type="number" min="-360" max="360" step="1" value="0"></div>
+              <div class="fp-field"><label>X方向偏移</label><input id="lppOffsetX" type="number" min="-200" max="200" step="1" value="0"></div>
+              <div class="fp-field"><label>Y方向偏移</label><input id="lppOffsetY" type="number" min="-200" max="200" step="1" value="0"></div>
+              <div class="fp-field lpp-align-field"><label>对齐方式</label>
+                <div id="lppAlign" class="lpp-align">
+                  <button type="button" data-lpalign="nw" title="左上">↖</button><button type="button" data-lpalign="n" title="上">↑</button><button type="button" data-lpalign="ne" title="右上">↗</button>
+                  <button type="button" data-lpalign="w" title="左">←</button><button type="button" data-lpalign="c" class="on" title="居中">●</button><button type="button" data-lpalign="e" title="右">→</button>
+                  <button type="button" data-lpalign="sw" title="左下">↙</button><button type="button" data-lpalign="s" title="下">↓</button><button type="button" data-lpalign="se" title="右下">↘</button>
+                </div>
+              </div>
+            </div>
+            <div class="fp-section-title">换行</div>
+            <label class="fp-check"><input id="lppWrap" type="checkbox"> 自动换行</label>
+            <div class="lpp-label-preview">
+              <span class="lpp-prev-cross-h"></span><span class="lpp-prev-cross-v"></span>
+              <i class="lpp-prev-pin"></i>
+              <span id="lppLabelPreview">标注Abc</span>
+            </div>
+          </fieldset>
+          <label class="fp-check"><input id="lppOnlyLabel" type="checkbox"> 仅修改选中的属性选项，其他属性保持不变</label>
+        </div>
+      </div>
+      <div class="fp-pane hidden" data-lppane="style">
+        <div class="fp-panel">
+          <div id="lppBsLockedNote" class="lpp-bs-note hidden">该图层使用系统固定样式（基站按频段着色、栅格按栅格值分级着色），样式不可手动修改。</div>
+          <div class="lpp-grid2">
+            <label>数据要素类型：</label><select id="lppKindSel2" disabled><option value="point">点</option><option value="line">线</option><option value="area">面</option></select>
+            <label>设置样式方式：</label><select id="lppColorBy">
+              <option value="single">单一符号（可对每个独立对象单独设置样式）</option>
+              <option value="type">按要素类型分类着色</option>
+              <option value="band">按频段 / 属性字段分类着色</option>
+            </select>
+          </div>
+          <div class="lpp-sym-wrap">
+            <div class="lpp-sym-left">
+              <div class="lpp-sym-tools">
+                <select id="lppSymGroup">
+                  <option value="all">全部</option><option value="pin">图钉</option><option value="dot">圆点</option><option value="plate">字牌</option><option value="geo">几何</option>
+                </select>
+                <input id="lppSymSearch" type="text" placeholder="查找：输入名称或编号">
+                <button type="button" id="lppSymIconView" class="lpp-view on" title="图标视图">▦</button>
+                <button type="button" id="lppSymListView" class="lpp-view" title="列表视图">☰</button>
+              </div>
+              <div id="lppSymGrid" class="lpp-sym-grid"></div>
+            </div>
+            <div class="lpp-sym-right">
+              <div class="lpp-sym-title">当前符号</div>
+              <div id="lppSymPreview" class="lpp-sym-preview"></div>
+              <label class="fp-check"><input id="lppSymFill" type="checkbox" checked> 填充</label>
+              <div class="lpp-sym-row">
+                <input id="lppSymColor" type="color" value="#ea4335">
+                <input id="lppSymOpacity" type="range" min="0" max="100" value="100">
+                <span id="lppSymOpacityVal">100%</span>
+              </div>
+              <div class="lpp-sym-row2">
+                <div class="fp-field"><label>大小</label><input id="lppSymSize" type="number" min="8" max="64" step="1" value="30"></div>
+                <div class="fp-field"><label>旋转角度</label><input id="lppSymRotation" type="number" min="-180" max="180" step="1" value="0"></div>
+              </div>
+              <button type="button" id="lppSymReset" class="bm-wide small">重置</button>
+              <button type="button" id="lppSymEdit" class="bm-wide small">编辑符号 ▾</button>
+            </div>
+          </div>
+          <div class="fp-section-title">图层渲染</div>
+          <div class="lpp-render-row">
+            <div class="fp-field"><label>不透明度</label><div class="lpp-range"><input id="lppOpacity" type="range" min="10" max="100" value="100"><span id="lppOpacityVal">100%</span></div></div>
+            <div class="fp-field"><label>符号渲染方式</label><select id="lppRenderMode">
+              <option value="feature">要素优先</option><option value="symbol">符号优先</option>
+            </select></div>
+            <div class="fp-field"><label>混合模式</label><select id="lppBlendMode">
+              <option value="normal">正常</option><option value="overlay">叠加</option>
+              <option value="multiply">正片叠底</option><option value="screen">滤色</option>
+              <option value="lighten">变亮</option><option value="darken">变暗</option>
+            </select></div>
+          </div>
+          <div class="lpp-style-grid">
+            <div class="fp-field"><label>描边 / 线颜色</label><input id="lppColor" type="color" value="#1a73e8"></div>
+            <div class="fp-field"><label>描边宽度</label><input id="lppWeight" type="number" min="1" max="12" value="3"></div>
+            <div class="fp-field"><label>填充颜色</label><input id="lppFillColor" type="color" value="#1a73e8"></div>
+            <div class="fp-field"><label>填充不透明度(%)</label><input id="lppFillOpacity" type="number" min="0" max="100" value="18"></div>
+            <div class="fp-field"><label>扇区尺寸(%)</label><div class="lpp-range"><input id="lppSectorScale" type="range" min="10" max="200" value="100"><span id="lppSectorScaleVal">100%</span></div></div>
+            <div class="fp-field"><label>&nbsp;</label><button type="button" id="lppApplyStyle" class="bm-wide small">批量应用到本图层</button></div>
+          </div>
+          <p class="lpp-note">*混合模式在画布渲染（数万级图元）下生效；符号渲染方式选「符号优先」时整层统一使用图层符号。</p>
+        </div>
+      </div>
+    </div>
+    <div class="fp-actions">
+      <span id="lppHint" class="lpp-hint"></span>
+      <button id="lppApply" class="bm-ok">应用</button>
+      <button id="lppSave" class="bm-ok primary">确定</button>
+      <button id="lppCancel" class="bm-ok ghost">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- 图层属性表（对应 MobileMap 右键「打开属性表...」） -->
+<div id="attrTableModal" class="modal layer-modal hidden">
+  <div class="modal-card wide">
+    <h2>属性表 — <span id="atTitle">新建图层</span></h2>
+    <div class="at-toolbar">
+      <input id="atSearch" type="text" placeholder="筛选名称 / 属性值">
+      <button id="atExport" class="btn ghost sm">导出 CSV</button>
+      <button id="atZoom" class="btn ghost sm">缩放至图层</button>
+      <button id="atClose" class="btn ghost sm">关闭</button>
+    </div>
+    <div class="at-wrap">
+      <table id="attrTable">
+        <thead><tr><th>#</th><th>名称</th><th>类型</th><th>坐标 / 节点</th><th>属性</th><th>可见</th><th>操作</th></tr></thead>
+        <tbody id="attrTableBody"></tbody>
+      </table>
+    </div>
+    <div class="modal-actions">
+      <span id="atCount" class="hint"></span><span class="spacer"></span>
+      <button id="atDone" class="btn primary">完成</button>
+    </div>
+  </div>
+</div>
+
+<!-- 搜索浮层：挂到 body 层，避免被工具栏 overflow 裁剪 -->
+<div id="findModeMenu" class="find-mode-menu hidden">
+  <div class="fmm-item active" data-mode="locate"><span class="fmm-ico">⌖</span><span>定位查找</span><span class="fmm-key">Enter</span></div>
+  <div class="fmm-item" data-mode="category"><span class="fmm-ico">▦</span><span>分类搜索</span></div>
+  <div class="fmm-item" data-mode="route"><span class="fmm-ico">➤</span><span>路径规划</span></div>
+  <div class="fmm-item" data-mode="transit"><span class="fmm-ico">🚇</span><span>公交路线</span></div>
+  <div class="fmm-item" data-mode="admin"><span class="fmm-ico">🌐</span><span>行政区划</span></div>
+  <div class="fmm-sep"></div>
+  <div class="fmm-item" data-mode="fav"><span class="fmm-ico">★</span><span>我的收藏</span></div>
+</div>
+<div id="topSearchResults" class="top-search-results hidden"></div>
+
+<!-- 测量结果面板：对应 MobileMap 手册「测量距离/面积/方位角/夹角」结果对话框 -->
+<div id="measurePanel" class="mp-panel hidden">
+  <div class="mp-head">
+    <b>测量结果</b><span id="mpToolName">—</span>
+    <button id="mpClose" title="关闭">✕</button>
+  </div>
+  <div class="mp-body">
+    <div id="mpSummary" class="mp-summary"></div>
+    <div class="mp-options">
+      <label>长度单位
+        <select id="mpLenUnit"><option value="auto">自动</option><option value="m">米 m</option><option value="km">千米 km</option></select>
+      </label>
+      <label>面积单位
+        <select id="mpAreaUnit"><option value="auto">自动</option><option value="m2">平方米 m²</option><option value="km2">平方千米 km²</option><option value="ha">公顷 ha</option><option value="mu">亩</option></select>
+      </label>
+      <label>计算方式
+        <select id="mpDistMode"><option value="sphere">球面距离</option><option value="ellipsoid">椭球距离</option></select>
+      </label>
+      <label>角度格式
+        <select id="mpAngleFmt"><option value="deg">十进制度</option><option value="dms">度分秒</option><option value="quad">象限方位</option></select>
+      </label>
+      <label class="mp-chk"><input type="checkbox" id="mpShowLabel" checked> 显示地图标注</label>
+    </div>
+    <div id="mpTable" class="mp-table-wrap"></div>
+    <div class="mp-actions">
+      <button id="mpSave" class="btn primary sm">保存为矢量</button>
+      <button id="mpCopy" class="btn ghost sm">复制结果</button>
+      <button id="mpRedo" class="btn ghost sm">重新测量</button>
+      <button id="mpClear" class="btn ghost sm">清除</button>
+    </div>
+  </div>
+</div>
+
+<!-- 坐标定位 / 投影转换工作台：对应 MobileMap 手册「坐标定位（WGS84 经纬度 + CGCS2000 XY）」 -->
+<div id="coordPanel" class="cp-panel hidden">
+  <div class="cp-head"><b>坐标定位 / 投影转换</b><button id="cpClose" title="关闭">✕</button></div>
+  <div class="cp-tabs">
+    <button class="cp-tab active" data-ctab="locate">坐标定位</button>
+    <button class="cp-tab" data-ctab="convert">投影转换</button>
+    <button class="cp-tab" data-ctab="pick">地图拾取</button>
+  </div>
+
+  <div class="cp-body" data-cpane="locate">
+    <p class="cp-hint">输入 WGS-84 / CGCS2000 经纬度，或高斯投影大地坐标 XY（3 / 6 度带，X 整数位 8 位时自动识别带号）。打开面板即按当前坐标定位并在地图上打点；改完坐标按回车或点「定位」即可重新打点。</p>
+    <div class="cp-mode">
+      <label><input type="radio" name="cpMode" value="lnglat" checked> 经纬度</label>
+      <label><input type="radio" name="cpMode" value="xy"> 大地坐标 XY</label>
+    </div>
+    <div id="cpLngLatBox">
+      <div class="cp-row"><label>经度 L</label><input id="cpLng" type="text" placeholder="115.853241"></div>
+      <div class="cp-row"><label>纬度 B</label><input id="cpLat" type="text" placeholder="28.685801"></div>
+    </div>
+    <div id="cpXYBox" class="hidden">
+      <div class="cp-row"><label>X（东坐标）</label><input id="cpX" type="text" placeholder="39387920.76"></div>
+      <div class="cp-row"><label>Y（北坐标）</label><input id="cpY" type="text" placeholder="3174984.08"></div>
+      <div class="cp-row"><label>分带方式</label>
+        <select id="cpZoneMode">
+          <option value="auto">自动识别带号（X 整数位 8 位）</option>
+          <option value="zone3">3 度带（带号前缀）</option>
+          <option value="zone6">6 度带（带号前缀）</option>
+          <option value="l0">指定中央子午线 L0</option>
+        </select>
+      </div>
+      <div class="cp-row hidden" id="cpL0Row"><label>中央子午线 L0</label><input id="cpL0" type="text" value="117"></div>
+      <div class="cp-row"><label>椭球 / 坐标系</label>
+        <select id="cpCrs"><option value="CGCS2000">CGCS2000</option><option value="WGS84">WGS 84</option><option value="XIAN80">西安 80</option><option value="BJ54">北京 54</option></select>
+      </div>
+    </div>
+    <div class="cp-row"><label>缩放级别</label><input id="cpZoom" type="number" min="1" max="18" value="15"></div>
+    <div class="cp-row"><label>标记图标</label><div id="cpPinPicker" class="pin-picker"></div></div>
+    <div class="cp-actions">
+      <button id="cpDoLocate" class="btn primary sm" title="定位并打点（在坐标框里按回车同样生效）">定位</button>
+      <button id="cpSavePoint" class="btn ghost sm">保存为标注点</button>
+    </div>
+    <div id="cpResult" class="cp-result"></div>
+  </div>
+
+  <div class="cp-body hidden" data-cpane="convert">
+    <p class="cp-hint">经纬度 ↔ 高斯-克吕格投影 XY 互转，纯本地计算。支持 CGCS2000 / WGS 84 / 西安 80 / 北京 54，3 度带 / 6 度带。</p>
+    <div class="cp-mode">
+      <label><input type="radio" name="cvMode" value="bl2xy" checked> 经纬度 → XY</label>
+      <label><input type="radio" name="cvMode" value="xy2bl"> XY → 经纬度</label>
+    </div>
+    <div id="cvBLBox">
+      <div class="cp-row"><label>经度 L</label><input id="cvLng" type="text" placeholder="115.853241"></div>
+      <div class="cp-row"><label>纬度 B</label><input id="cvLat" type="text" placeholder="28.685801"></div>
+    </div>
+    <div id="cvXYBox" class="hidden">
+      <div class="cp-row"><label>X（东坐标）</label><input id="cvX" type="text" placeholder="39387920.76"></div>
+      <div class="cp-row"><label>Y（北坐标）</label><input id="cvY" type="text" placeholder="3174984.08"></div>
+    </div>
+    <div class="cp-row"><label>分带</label>
+      <select id="cvZone"><option value="3">3 度带</option><option value="6">6 度带</option></select>
+    </div>
+    <div class="cp-row"><label>中央子午线（留空自动）</label><input id="cvL0" type="text" placeholder="自动计算"></div>
+    <div class="cp-row"><label>椭球</label>
+      <select id="cvCrs"><option value="CGCS2000">CGCS2000</option><option value="WGS84">WGS 84</option><option value="XIAN80">西安 80</option><option value="BJ54">北京 54</option></select>
+    </div>
+    <label class="cp-chk"><input type="checkbox" id="cvPrefix" checked> X 加带号前缀</label>
+    <div class="cp-actions">
+      <button id="cvDo" class="btn primary sm">换算</button>
+      <button id="cvSwap" class="btn ghost sm">交换方向</button>
+      <button id="cvCopy" class="btn ghost sm">复制结果</button>
+    </div>
+    <div id="cvResult" class="cp-result"></div>
+  </div>
+
+  <div class="cp-body hidden" data-cpane="pick">
+    <p class="cp-hint">点击下方按钮后在地图上单击，读取该点 WGS-84 / GCJ-02 / BD-09 经纬度，以及 CGCS2000 高斯投影 XY（3 度带）。</p>
+    <div class="cp-actions"><button id="cpStartPick" class="btn primary sm">开始拾取</button></div>
+    <div id="cpPickResult" class="cp-result"></div>
+  </div>
+</div>
+
+<script src="core/geo.js"></script>
+<script src="core/formats.js"></script>
+<script src="core/tables.js"></script>
+<script src="core/runtime.js"></script>
+<script src="core/amap-shim.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
